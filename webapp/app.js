@@ -206,6 +206,7 @@ const el = {
   channelIcon: document.getElementById("channel-icon"),
   channelFreq: document.getElementById("channel-freq"),
   channelName: document.getElementById("channel-name"),
+  radioClock: document.getElementById("radio-clock"),
   sourceBadge: document.getElementById("source-badge"),
   trackCounter: document.getElementById("track-counter"),
   trackTitle: document.getElementById("track-title"),
@@ -1102,8 +1103,21 @@ if ("serviceWorker" in navigator) {
 }
 
 // ---------------------------------------------------------------------------
+// Live Retro Digital Clock (24h HH:MM, 100% Offline)
+// ---------------------------------------------------------------------------
+function updateClock() {
+  if (!el.radioClock) return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+  el.radioClock.textContent = `${hh}:${mm}`;
+}
+
+// ---------------------------------------------------------------------------
 // Init
 // ---------------------------------------------------------------------------
+updateClock();
+setInterval(updateClock, 1000);
 applyDisplayAndCalibration();
 renderRadioUI();
 loadYouTubeAPI();

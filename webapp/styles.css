@@ -408,6 +408,19 @@ body.mini-video-mode .radio-vfd {
   flex-shrink: 0;
 }
 
+.radio-clock {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(11px, 2vw, 16px);
+  font-weight: 800;
+  color: #fff3c4;
+  background: rgba(255, 243, 196, 0.1);
+  border: 1px solid rgba(255, 243, 196, 0.3);
+  padding: 2px 8px;
+  border-radius: 8px;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 8px rgba(255, 226, 154, 0.45);
+}
+
 .repeat-pill {
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(255, 255, 255, 0.08);
