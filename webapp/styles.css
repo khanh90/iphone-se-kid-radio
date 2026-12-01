@@ -408,6 +408,31 @@ body.mini-video-mode .radio-vfd {
   flex-shrink: 0;
 }
 
+.repeat-pill {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: clamp(9px, 1.55vw, 12px);
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.repeat-pill:active {
+  transform: scale(0.92);
+}
+
+.repeat-pill[data-active="true"] {
+  background: rgba(247, 185, 85, 0.26);
+  border-color: #f7b955;
+  color: #ffe29a;
+  box-shadow: 0 0 10px rgba(247, 185, 85, 0.35);
+}
+
 .source-badge {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: clamp(8px, 1.4vw, 11px);

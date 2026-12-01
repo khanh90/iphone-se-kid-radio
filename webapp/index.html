@@ -74,6 +74,7 @@
                 <span id="channel-name" class="channel-name">TIẾNG ANH BÉ YÊU</span>
               </div>
               <div class="status-cluster">
+                <button id="btn-repeat" class="repeat-pill" type="button" aria-pressed="false" aria-label="Lặp lại 1 bài">🔁 LẶP</button>
                 <span id="source-badge" class="source-badge" data-source="youtube">YT</span>
                 <span id="sleep-badge" class="sleep-badge" hidden>⏱ 30p</span>
                 <span id="state-dot" class="state-dot" data-state="paused"></span>
@@ -229,6 +230,17 @@
           <select id="select-display-mode">
             <option value="radio">📻 Chỉ hiện Đài Radio (Khuyên dùng)</option>
             <option value="mini-video">📺 Hiện khung Video nhỏ trong cửa sổ</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Chế độ lặp lại bài học</strong>
+            <p class="setting-desc">Chọn phát nối tiếp cả kênh hoặc lặp lại liên tục 1 bài đang nghe.</p>
+          </div>
+          <select id="select-repeat-mode">
+            <option value="all">🔁 Phát lần lượt cả kênh</option>
+            <option value="one">🔂 Lặp lại 1 bài đang nghe</option>
           </select>
         </div>
 

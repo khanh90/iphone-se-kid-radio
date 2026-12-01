@@ -9,6 +9,7 @@ const IDB_STORE = "tracks";
 const DEFAULT_DATA = {
   pin: "1234",
   displayMode: "radio", // "radio" | "mini-video"
+  repeatMode: "all", // "all" | "one"
   clickSfx: true,
   calGrid: false,
   offsetX: 0,
@@ -222,6 +223,7 @@ const el = {
   btnPlay: document.getElementById("btn-play"),
   btnNext: document.getElementById("btn-next"),
   btnChannel: document.getElementById("btn-channel"),
+  btnRepeat: document.getElementById("btn-repeat"),
   iconPlay: document.getElementById("icon-play"),
   iconPause: document.getElementById("icon-pause"),
   playLabel: document.getElementById("play-label"),
@@ -243,6 +245,7 @@ const el = {
   adminTrackList: document.getElementById("admin-track-list"),
 
   selectDisplayMode: document.getElementById("select-display-mode"),
+  selectRepeatMode: document.getElementById("select-repeat-mode"),
   selectSleepTimer: document.getElementById("select-sleep-timer"),
   toggleClickSfx: document.getElementById("toggle-click-sfx"),
   toggleCalGrid: document.getElementById("toggle-cal-grid"),
@@ -293,6 +296,7 @@ el.offlineAudio.addEventListener("play", () => {
   el.stateDot.dataset.state = "playing";
   el.trackSubtitle.textContent = "Đang phát Offline (Không cần mạng ✈️)";
   updatePlayButtonUI();
+  renderRepeatUI();
 });
 
 el.offlineAudio.addEventListener("pause", () => {
@@ -317,6 +321,11 @@ el.offlineAudio.addEventListener("timeupdate", () => {
 
 el.offlineAudio.addEventListener("ended", () => {
   if (activeEngine !== "offline") return;
+  if (state.repeatMode === "one") {
+    el.offlineAudio.currentTime = 0;
+    el.offlineAudio.play().catch(() => {});
+    return;
+  }
   isPlaying = false;
   nextTrack(true);
 });
@@ -327,6 +336,7 @@ el.offlineAudio.addEventListener("error", () => {
   el.stateDot.dataset.state = "paused";
   el.trackSubtitle.textContent = "Không đọc được file âm thanh offline này.";
   updatePlayButtonUI();
+  renderRepeatUI();
 });
 
 // ---------------------------------------------------------------------------
@@ -391,11 +401,17 @@ function onYTStateChange(event) {
     el.trackSubtitle.textContent = "Đã tạm dừng — Nhấn ▶ để nghe tiếp";
     stopProgressLoop();
   } else if (s === YT.PlayerState.ENDED) {
+    if (state.repeatMode === "one" && ytPlayer && typeof ytPlayer.seekTo === "function") {
+      ytPlayer.seekTo(0, true);
+      ytPlayer.playVideo();
+      return;
+    }
     isPlaying = false;
     stopProgressLoop();
     nextTrack(true);
   }
   updatePlayButtonUI();
+  renderRepeatUI();
 }
 
 function onYTError() {
@@ -605,6 +621,29 @@ function switchChannel() {
 // ---------------------------------------------------------------------------
 // UI Rendering & Calibration
 // ---------------------------------------------------------------------------
+function renderRepeatUI() {
+  const isOne = state.repeatMode === "one";
+  if (el.btnRepeat) {
+    el.btnRepeat.dataset.active = String(isOne);
+    el.btnRepeat.setAttribute("aria-pressed", String(isOne));
+    el.btnRepeat.textContent = isOne ? "🔂 1 BÀI" : "🔁 LẶP";
+  }
+  if (el.selectRepeatMode) {
+    el.selectRepeatMode.value = state.repeatMode || "all";
+  }
+}
+
+function toggleRepeatMode() {
+  playClickSfx(state.repeatMode === "one" ? 460 : 680);
+  state.repeatMode = state.repeatMode === "one" ? "all" : "one";
+  saveState();
+  renderRepeatUI();
+  el.trackSubtitle.textContent =
+    state.repeatMode === "one"
+      ? "Đã bật: Lặp lại liên tục 1 bài đang nghe 🔂"
+      : "Đã tắt lặp 1 bài: Phát lần lượt cả kênh 🔁";
+}
+
 function updatePlayButtonUI() {
   el.iconPlay.hidden = isPlaying;
   el.iconPause.hidden = !isPlaying;
@@ -635,6 +674,7 @@ function renderRadioUI() {
     el.sourceBadge.textContent = "TRỐNG";
   }
   updatePlayButtonUI();
+  renderRepeatUI();
 }
 
 function applyDisplayAndCalibration() {
@@ -689,6 +729,9 @@ function updateSleepBadge() {
 el.btnPrev.addEventListener("click", prevTrack);
 el.btnPlay.addEventListener("click", togglePlay);
 el.btnNext.addEventListener("click", () => nextTrack(false));
+if (el.btnRepeat) {
+  el.btnRepeat.addEventListener("click", toggleRepeatMode);
+}
 
 let holdTimer = null;
 let didLongPress = false;
@@ -815,6 +858,7 @@ function syncAdminControls() {
   refreshOfflineStorageInfo();
 
   el.selectDisplayMode.value = state.displayMode;
+  el.selectRepeatMode.value = state.repeatMode || "all";
   el.toggleClickSfx.checked = state.clickSfx;
   el.toggleCalGrid.checked = state.calGrid;
   el.rangeOffsetX.value = String(state.offsetX);
@@ -988,6 +1032,12 @@ el.selectDisplayMode.addEventListener("change", () => {
   state.displayMode = el.selectDisplayMode.value;
   saveState();
   applyDisplayAndCalibration();
+});
+
+el.selectRepeatMode.addEventListener("change", () => {
+  state.repeatMode = el.selectRepeatMode.value;
+  saveState();
+  renderRepeatUI();
 });
 
 el.selectSleepTimer.addEventListener("change", () => {
