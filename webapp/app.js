@@ -237,6 +237,15 @@ const el = {
   parentDialog: document.getElementById("parent-dialog"),
   adminChannelSelect: document.getElementById("admin-channel-select"),
   btnAddChannel: document.getElementById("btn-add-channel"),
+  newChannelBox: document.getElementById("new-channel-box"),
+  channelIconPicker: document.getElementById("channel-icon-picker"),
+  inputChannelName: document.getElementById("input-channel-name"),
+  btnSaveChannel: document.getElementById("btn-save-channel"),
+  btnCancelChannel: document.getElementById("btn-cancel-channel"),
+  vkPanel: document.getElementById("vk-panel"),
+  vkTargetLabel: document.getElementById("vk-target-label"),
+  vkViRow: document.getElementById("vk-vi-row"),
+  vkKeys: document.getElementById("vk-keys"),
   inputOfflineFiles: document.getElementById("input-offline-files"),
   offlineStorageInfo: document.getElementById("offline-storage-info"),
   offlineImportStatus: document.getElementById("offline-import-status"),
@@ -1012,21 +1021,182 @@ el.addVideoForm.addEventListener("submit", (e) => {
   renderRadioUI();
 });
 
+// Inline Channel Creator (no browser prompt — works inside 3D shell!)
+let selectedChannelIcon = "⭐";
+
+el.channelIconPicker.addEventListener("click", (e) => {
+  const btn = e.target.closest(".icon-opt");
+  if (!btn) return;
+  selectedChannelIcon = btn.dataset.icon || "⭐";
+  el.channelIconPicker.querySelectorAll(".icon-opt").forEach((b) => {
+    b.classList.toggle("active", b === btn);
+  });
+});
+
 el.btnAddChannel.addEventListener("click", () => {
-  const name = prompt("Nhập tên kênh mới (VD: KHOA HỌC VUI):");
-  if (!name || !name.trim()) return;
-  const freq = `FM ${(88 + state.channels.length * 4.5).toFixed(1)}`;
+  el.newChannelBox.hidden = false;
+  el.inputChannelName.value = "";
+  attachVirtualKeyboard(el.inputChannelName, "Tên kênh mới");
+  el.inputChannelName.focus();
+});
+
+el.btnCancelChannel.addEventListener("click", () => {
+  el.newChannelBox.hidden = true;
+  el.vkPanel.hidden = true;
+});
+
+el.btnSaveChannel.addEventListener("click", () => {
+  const name = el.inputChannelName.value.trim();
+  if (!name) {
+    el.inputChannelName.placeholder = "⚠️ Hãy gõ tên kênh trước nhé!";
+    attachVirtualKeyboard(el.inputChannelName, "Tên kênh mới");
+    return;
+  }
+  const freq = `FM ${(88.5 + state.channels.length * 4.2).toFixed(1)}`;
   state.channels.push({
     id: `ch-${Date.now()}`,
-    icon: "⭐",
+    icon: selectedChannelIcon,
     freq,
-    name: name.trim().toUpperCase(),
+    name: name.toUpperCase(),
     tracks: [],
   });
   saveState();
+  el.newChannelBox.hidden = true;
+  el.vkPanel.hidden = true;
   syncAdminControls();
   el.adminChannelSelect.value = String(state.channels.length - 1);
   renderAdminTrackList();
+});
+
+// ---------------------------------------------------------------------------
+// Built-in On-Screen Virtual Keyboard (works without iOS native keyboard!)
+// ---------------------------------------------------------------------------
+let vkTarget = null;
+let vkCaps = true;
+let vkViVisible = false;
+
+const VK_ROWS = [
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "⌫"],
+  ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+  ["A", "S", "D", "F", "G", "H", "J", "K", "L", "-"],
+  ["⇧", "Z", "X", "C", "V", "B", "N", "M", ".", "_"],
+  ["/", ":", "?", "=", "Cách"],
+];
+
+const VK_VI_CHARS = [
+  "Ă", "Â", "Đ", "Ê", "Ô", "Ơ", "Ư",
+  "Á", "À", "Ả", "Ã", "Ạ",
+  "É", "È", "Ế", "Ề",
+  "Í", "Ì", "Ó", "Ò", "Ố", "Ồ", "Ớ", "Ờ",
+  "Ú", "Ù", "Ứ", "Ừ", "Ý",
+];
+
+function renderVirtualKeyboard() {
+  el.vkKeys.innerHTML = "";
+  VK_ROWS.forEach((row) => {
+    const rowEl = document.createElement("div");
+    rowEl.className = "vk-row";
+    row.forEach((key) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "vk-key";
+      if (key === "⌫" || key === "⇧") btn.classList.add("vk-wide");
+      if (key === "⇧") {
+        btn.classList.add("vk-shift");
+        if (vkCaps) btn.classList.add("active");
+      }
+      if (key === "Cách") btn.classList.add("vk-space");
+
+      const display = key.length === 1 && /[A-Z]/.test(key)
+        ? (vkCaps ? key : key.toLowerCase())
+        : key;
+      btn.textContent = display;
+      btn.dataset.key = key;
+      rowEl.appendChild(btn);
+    });
+    el.vkKeys.appendChild(rowEl);
+  });
+
+  el.vkViRow.innerHTML = "";
+  VK_VI_CHARS.forEach((ch) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "vk-key";
+    const display = vkCaps ? ch : ch.toLowerCase();
+    btn.textContent = display;
+    btn.dataset.key = display;
+    el.vkViRow.appendChild(btn);
+  });
+  el.vkViRow.hidden = !vkViVisible;
+}
+
+function attachVirtualKeyboard(inputEl, label) {
+  vkTarget = inputEl;
+  el.vkTargetLabel.textContent = `⌨️ Đang nhập: ${label}`;
+  el.vkPanel.hidden = false;
+  renderVirtualKeyboard();
+  el.vkPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function handleVkInsert(rawKey) {
+  if (!vkTarget) return;
+  playClickSfx(520, 0.025);
+  const maxLen = vkTarget.maxLength > 0 ? vkTarget.maxLength : 999;
+
+  if (rawKey === "⌫") {
+    vkTarget.value = vkTarget.value.slice(0, -1);
+  } else if (rawKey === "⇧") {
+    vkCaps = !vkCaps;
+    renderVirtualKeyboard();
+    return;
+  } else if (rawKey === "Cách") {
+    if (vkTarget.value.length < maxLen) vkTarget.value += " ";
+  } else {
+    const ch = rawKey.length === 1 && /[A-Z]/.test(rawKey)
+      ? (vkCaps ? rawKey : rawKey.toLowerCase())
+      : rawKey;
+    if (vkTarget.value.length < maxLen) vkTarget.value += ch;
+  }
+  vkTarget.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+el.vkPanel.addEventListener("click", async (e) => {
+  const keyBtn = e.target.closest(".vk-key");
+  if (keyBtn) {
+    handleVkInsert(keyBtn.dataset.key);
+    return;
+  }
+  const actBtn = e.target.closest("[data-vk]");
+  if (!actBtn) return;
+  const act = actBtn.dataset.vk;
+  if (act === "hide") {
+    el.vkPanel.hidden = true;
+  } else if (act === "clear" && vkTarget) {
+    vkTarget.value = "";
+  } else if (act === "vi-toggle") {
+    vkViVisible = !vkViVisible;
+    actBtn.classList.toggle("active", vkViVisible);
+    el.vkViRow.hidden = !vkViVisible;
+  } else if (act === "paste" && vkTarget) {
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (txt) vkTarget.value += txt.trim();
+    } catch {
+      alert("Trình duyệt chưa cấp quyền Dán tự động. Bạn có thể gõ trực tiếp bằng phím ảo bên dưới.");
+    }
+  }
+});
+
+// Auto-open built-in virtual keyboard when tapping any input in Parent Settings
+[
+  [el.inputChannelName, "Tên kênh mới"],
+  [el.inputYtUrl, "Link / ID YouTube"],
+  [el.inputYtTitle, "Tên bài học"],
+  [el.inputNewPin, "Mã PIN mới (4 số)"],
+].forEach(([inp, lbl]) => {
+  if (!inp) return;
+  inp.addEventListener("focus", () => attachVirtualKeyboard(inp, lbl));
+  inp.addEventListener("click", () => attachVirtualKeyboard(inp, lbl));
 });
 
 el.selectDisplayMode.addEventListener("change", () => {

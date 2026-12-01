@@ -200,6 +200,28 @@
           <button type="button" id="btn-add-channel" class="btn-secondary">+ Thêm kênh</button>
         </div>
 
+        <!-- Inline Channel Creator (replaces browser prompt, uses built-in virtual keyboard) -->
+        <div id="new-channel-box" class="new-channel-box" hidden>
+          <div class="new-channel-title">✨ Tạo kênh học mới</div>
+          <div id="channel-icon-picker" class="icon-picker" role="group" aria-label="Chọn biểu tượng kênh">
+            <button type="button" class="icon-opt active" data-icon="⭐">⭐</button>
+            <button type="button" class="icon-opt" data-icon="🇻🇳">🇻🇳</button>
+            <button type="button" class="icon-opt" data-icon="🇬🇧">🇬🇧</button>
+            <button type="button" class="icon-opt" data-icon="📖">📖</button>
+            <button type="button" class="icon-opt" data-icon="🎵">🎵</button>
+            <button type="button" class="icon-opt" data-icon="🦕">🦕</button>
+            <button type="button" class="icon-opt" data-icon="🚀">🚀</button>
+            <button type="button" class="icon-opt" data-icon="🎨">🎨</button>
+            <button type="button" class="icon-opt" data-icon="🧸">🧸</button>
+            <button type="button" class="icon-opt" data-icon="🔢">🔢</button>
+          </div>
+          <div class="new-channel-row">
+            <input type="text" id="input-channel-name" inputmode="none" placeholder="Nhập tên kênh bằng bàn phím bên dưới...">
+            <button type="button" id="btn-save-channel" class="btn-primary">✓ Lưu kênh</button>
+            <button type="button" id="btn-cancel-channel" class="btn-secondary">Hủy</button>
+          </div>
+        </div>
+
         <div class="offline-import-box">
           <div class="offline-import-header">
             <strong>✈️ Thêm nhạc / truyện Offline (MP3, M4A, WAV — Chạy không cần mạng!)</strong>
@@ -213,8 +235,8 @@
         </div>
 
         <form id="add-video-form" class="add-video-form">
-          <input type="text" id="input-yt-url" placeholder="Hoặc dán link YouTube (Online): https://youtu.be/..." required>
-          <input type="text" id="input-yt-title" placeholder="Tên bài hiển thị cho bé (VD: ABC Phonics Song)" required>
+          <input type="text" id="input-yt-url" inputmode="none" placeholder="Hoặc dán link YouTube (Online): https://youtu.be/..." required>
+          <input type="text" id="input-yt-title" inputmode="none" placeholder="Tên bài hiển thị cho bé (VD: ABC Phonics Song)" required>
           <button type="submit" class="btn-primary">+ Thêm YouTube</button>
         </form>
 
@@ -295,7 +317,7 @@
             <p class="setting-desc">Mặc định là 1234. Nhớ ghi lại để mở cài đặt khi cần.</p>
           </div>
           <div class="pin-change-row">
-            <input type="password" id="input-new-pin" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="4 số mới">
+            <input type="password" id="input-new-pin" maxlength="4" inputmode="none" pattern="[0-9]{4}" placeholder="4 số mới">
             <button type="button" id="btn-save-pin" class="btn-secondary">Lưu PIN</button>
           </div>
         </div>
@@ -308,6 +330,21 @@
           <button type="button" id="btn-reset-defaults" class="btn-danger">Khôi phục</button>
         </div>
       </div>
+
+      <!-- BUILT-IN ON-SCREEN VIRTUAL KEYBOARD (No iOS native keyboard needed!) -->
+      <section id="vk-panel" class="vk-panel" hidden aria-label="Bàn phím ảo tích hợp">
+        <div class="vk-header">
+          <span id="vk-target-label" class="vk-target-label">⌨️ Đang nhập...</span>
+          <div class="vk-header-actions">
+            <button type="button" class="vk-mini-btn" data-vk="vi-toggle">🇻🇳 Dấu TV</button>
+            <button type="button" class="vk-mini-btn" data-vk="paste">📋 Dán</button>
+            <button type="button" class="vk-mini-btn" data-vk="clear">Xóa hết</button>
+            <button type="button" class="vk-mini-btn vk-done" data-vk="hide">✓ Ẩn</button>
+          </div>
+        </div>
+        <div id="vk-vi-row" class="vk-row vk-vi-row" hidden></div>
+        <div id="vk-keys" class="vk-keys"></div>
+      </section>
     </div>
   </dialog>
 
