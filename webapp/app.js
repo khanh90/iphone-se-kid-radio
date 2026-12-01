@@ -846,6 +846,7 @@ document.querySelector(".parent-tabs").addEventListener("click", (e) => {
   const tab = e.target.closest(".tab-btn");
   if (!tab) return;
   const name = tab.dataset.tab;
+  if (el.vkPanel) el.vkPanel.hidden = true;
   document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === tab));
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.dataset.panel === name));
 });
@@ -1133,6 +1134,17 @@ function renderVirtualKeyboard() {
 function attachVirtualKeyboard(inputEl, label) {
   vkTarget = inputEl;
   el.vkTargetLabel.textContent = `⌨️ Đang nhập: ${label}`;
+
+  // Place the virtual keyboard immediately below the active input's container!
+  const anchor =
+    inputEl.closest(".new-channel-row") ||
+    inputEl.closest(".add-video-form") ||
+    inputEl.closest(".setting-row") ||
+    inputEl;
+  if (anchor && anchor.parentNode) {
+    anchor.insertAdjacentElement("afterend", el.vkPanel);
+  }
+
   el.vkPanel.hidden = false;
   renderVirtualKeyboard();
   el.vkPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
