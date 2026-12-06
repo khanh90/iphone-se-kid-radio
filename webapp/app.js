@@ -10,6 +10,7 @@ const IDB_STORE = "tracks";
 const DEFAULT_DATA = {
   pin: "1234",
   repeatMode: "all", // "all" | "one"
+  ecoMode: false,
   clickSfx: true,
   calGrid: false,
   offsetX: 0,
@@ -253,6 +254,7 @@ const el = {
 
   selectRepeatMode: document.getElementById("select-repeat-mode"),
   selectSleepTimer: document.getElementById("select-sleep-timer"),
+  toggleEcoMode: document.getElementById("toggle-eco-mode"),
   toggleClickSfx: document.getElementById("toggle-click-sfx"),
   toggleCalGrid: document.getElementById("toggle-cal-grid"),
   rangeOffsetX: document.getElementById("range-offset-x"),
@@ -311,8 +313,13 @@ el.offlineAudio.addEventListener("pause", () => {
   }
 });
 
+let lastRenderedSecond = -1;
 el.offlineAudio.addEventListener("timeupdate", () => {
+  if (document.hidden) return;
   const cur = el.offlineAudio.currentTime || 0;
+  const sec = Math.floor(cur);
+  if (sec === lastRenderedSecond) return;
+  lastRenderedSecond = sec;
   const dur = el.offlineAudio.duration || 0;
   el.timeCurrent.textContent = formatTime(cur);
   el.timeTotal.textContent = formatTime(dur);
@@ -523,6 +530,7 @@ function renderRadioUI() {
 }
 
 function applyCalibration() {
+  document.body.classList.toggle("eco-mode", Boolean(state.ecoMode));
   el.calOverlay.hidden = !state.calGrid;
   document.documentElement.style.setProperty("--offset-x", `${state.offsetX}%`);
   document.documentElement.style.setProperty("--offset-y", `${state.offsetY}%`);
@@ -714,6 +722,7 @@ function syncAdminControls() {
   refreshOfflineStorageInfo();
 
   el.selectRepeatMode.value = state.repeatMode || "all";
+  if (el.toggleEcoMode) el.toggleEcoMode.checked = Boolean(state.ecoMode);
   el.toggleClickSfx.checked = state.clickSfx;
   el.toggleCalGrid.checked = state.calGrid;
   el.rangeOffsetX.value = String(state.offsetX);
@@ -1043,6 +1052,14 @@ el.selectSleepTimer.addEventListener("change", () => {
   setSleepTimer(Number(el.selectSleepTimer.value) || 0);
 });
 
+if (el.toggleEcoMode) {
+  el.toggleEcoMode.addEventListener("change", () => {
+    state.ecoMode = el.toggleEcoMode.checked;
+    saveState();
+    applyCalibration();
+  });
+}
+
 el.toggleClickSfx.addEventListener("change", () => {
   state.clickSfx = el.toggleClickSfx.checked;
   saveState();
@@ -1297,31 +1314,35 @@ if (el.btnSyncStopMini) {
 }
 
 // ---------------------------------------------------------------------------
-// Init
+// Init (Battery-Optimized: 1 clock tick/min, zero background network polling)
 // ---------------------------------------------------------------------------
-updateClock();
-setInterval(updateClock, 1000);
+function startMinuteAlignedClock() {
+  updateClock();
+  const msToNextMin = (60 - new Date().getSeconds()) * 1000 + 50;
+  setTimeout(() => {
+    updateClock();
+    setInterval(() => {
+      if (!document.hidden) updateClock();
+    }, 60 * 1000);
+  }, msToNextMin);
+}
+
+// Pause all GPU animations when screen turns off / app goes background
+document.addEventListener("visibilitychange", () => {
+  const hidden = document.hidden;
+  document.body.classList.toggle("page-hidden", hidden);
+  if (!hidden) updateClock();
+});
+
+startMinuteAlignedClock();
 applyCalibration();
 renderRadioUI();
 
-// Auto-sync server MP3 library on first load, Wi-Fi reconnect, screen wake, and every 10 minutes (no refresh needed!)
-let lastAutoSyncCheck = 0;
-function triggerAutoSyncCheck(force = false) {
-  if (!navigator.onLine || isSyncingServer) return;
-  const now = Date.now();
-  if (!force && now - lastAutoSyncCheck < 2 * 60 * 1000) return;
-  lastAutoSyncCheck = now;
-  syncFromServer({ silentIfOffline: true });
-}
-
-if (navigator.onLine) {
-  triggerAutoSyncCheck(true);
-}
-
-window.addEventListener("online", () => triggerAutoSyncCheck(true));
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") {
-    triggerAutoSyncCheck(false);
+// Only auto-sync on very first open when library is empty; afterwards manual via Parent Settings!
+(async () => {
+  if (!navigator.onLine) return;
+  const existing = await getAllOfflineIds();
+  if (existing.size === 0) {
+    syncFromServer({ silentIfOffline: true });
   }
-});
-setInterval(() => triggerAutoSyncCheck(false), 10 * 60 * 1000);
+})();

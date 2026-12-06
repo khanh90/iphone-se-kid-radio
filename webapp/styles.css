@@ -437,7 +437,13 @@ html, body {
   position: relative;
   z-index: 2;
   transform-origin: 50% 80%;
-  animation: bear-breathe 2.8s ease-in-out infinite;
+}
+
+/* Battery-Saver: zero GPU animation when paused, eco-mode ON, or screen hidden! */
+body.eco-mode *,
+body.page-hidden * {
+  animation: none !important;
+  transition: none !important;
 }
 
 .sound-ripple {
@@ -473,7 +479,7 @@ html, body {
   font-size: clamp(9px, 1.4vw, 12px);
   font-weight: 800;
   color: #a68de0;
-  animation: float-up 2.4s ease-in-out infinite;
+  opacity: 0.85;
 }
 
 .mascot-wrap.playing .mascot-svg {
