@@ -1,0 +1,965 @@
+{
+  "version": 1,
+  "totalTracks": 131,
+  "totalBytes": 297134999,
+  "totalMb": 283.4,
+  "channels": [
+    {
+      "id": "tho-mam-non",
+      "icon": "📖",
+      "freq": "FM 88.5",
+      "name": "Thơ Mầm Non",
+      "tracks": [
+        {
+          "id": "srv_tho-mam-non_001",
+          "title": "Đi học đúng giờ",
+          "url": "audio/tho-mam-non/001.mp3",
+          "sizeBytes": 848856,
+          "sizeMb": "0.8"
+        },
+        {
+          "id": "srv_tho-mam-non_002",
+          "title": "Đi đến nơi, về đến chốn",
+          "url": "audio/tho-mam-non/002.mp3",
+          "sizeBytes": 1265772,
+          "sizeMb": "1.2"
+        },
+        {
+          "id": "srv_tho-mam-non_003",
+          "title": "Giugin than the ao quan sach se",
+          "url": "audio/tho-mam-non/003.mp3",
+          "sizeBytes": 1169368,
+          "sizeMb": "1.1"
+        },
+        {
+          "id": "srv_tho-mam-non_004",
+          "title": "biet cảm ơn biet xin loi",
+          "url": "audio/tho-mam-non/004.mp3",
+          "sizeBytes": 1304584,
+          "sizeMb": "1.2"
+        },
+        {
+          "id": "srv_tho-mam-non_005",
+          "title": "Nhan biet phuong tien giao thong",
+          "url": "audio/tho-mam-non/005.mp3",
+          "sizeBytes": 1894902,
+          "sizeMb": "1.8"
+        },
+        {
+          "id": "srv_tho-mam-non_006",
+          "title": "Ga va vit",
+          "url": "audio/tho-mam-non/006.mp3",
+          "sizeBytes": 1002852,
+          "sizeMb": "1.0"
+        },
+        {
+          "id": "srv_tho-mam-non_007",
+          "title": "Ga con mai choi",
+          "url": "audio/tho-mam-non/007.mp3",
+          "sizeBytes": 995966,
+          "sizeMb": "0.9"
+        },
+        {
+          "id": "srv_tho-mam-non_008",
+          "title": "Tho nau bi om",
+          "url": "audio/tho-mam-non/008.mp3",
+          "sizeBytes": 1554984,
+          "sizeMb": "1.5"
+        },
+        {
+          "id": "srv_tho-mam-non_009",
+          "title": "Tap the duc buoi sang",
+          "url": "audio/tho-mam-non/009.mp3",
+          "sizeBytes": 1933714,
+          "sizeMb": "1.8"
+        },
+        {
+          "id": "srv_tho-mam-non_010",
+          "title": "Loi cam on",
+          "url": "audio/tho-mam-non/010.mp3",
+          "sizeBytes": 2209780,
+          "sizeMb": "2.1"
+        },
+        {
+          "id": "srv_tho-mam-non_011",
+          "title": "Thỏ con và heo con",
+          "url": "audio/tho-mam-non/011.mp3",
+          "sizeBytes": 1297698,
+          "sizeMb": "1.2"
+        },
+        {
+          "id": "srv_tho-mam-non_012",
+          "title": "Chú voi tốt bụng",
+          "url": "audio/tho-mam-non/012.mp3",
+          "sizeBytes": 1863602,
+          "sizeMb": "1.8"
+        },
+        {
+          "id": "srv_tho-mam-non_013",
+          "title": "Truyện vịt xám",
+          "url": "audio/tho-mam-non/013.mp3",
+          "sizeBytes": 1191904,
+          "sizeMb": "1.1"
+        },
+        {
+          "id": "srv_tho-mam-non_014",
+          "title": "Chú gấu ngoan",
+          "url": "audio/tho-mam-non/014.mp3",
+          "sizeBytes": 1747792,
+          "sizeMb": "1.7"
+        },
+        {
+          "id": "srv_tho-mam-non_015",
+          "title": "Sinh nhật của gấu con",
+          "url": "audio/tho-mam-non/015.mp3",
+          "sizeBytes": 1049176,
+          "sizeMb": "1.0"
+        },
+        {
+          "id": "srv_tho-mam-non_016",
+          "title": "Thỏ con không vâng lời",
+          "url": "audio/tho-mam-non/016.mp3",
+          "sizeBytes": 1943104,
+          "sizeMb": "1.9"
+        },
+        {
+          "id": "srv_tho-mam-non_017",
+          "title": "Chào buổi sáng",
+          "url": "audio/tho-mam-non/017.mp3",
+          "sizeBytes": 1096752,
+          "sizeMb": "1.0"
+        },
+        {
+          "id": "srv_tho-mam-non_018",
+          "title": "Một ngày của bé",
+          "url": "audio/tho-mam-non/018.mp3",
+          "sizeBytes": 1429158,
+          "sizeMb": "1.4"
+        },
+        {
+          "id": "srv_tho-mam-non_019",
+          "title": "Mình cùng giúp nhau",
+          "url": "audio/tho-mam-non/019.mp3",
+          "sizeBytes": 1213188,
+          "sizeMb": "1.2"
+        },
+        {
+          "id": "srv_tho-mam-non_020",
+          "title": "Quán ăn của bác voi",
+          "url": "audio/tho-mam-non/020.mp3",
+          "sizeBytes": 1170620,
+          "sizeMb": "1.1"
+        },
+        {
+          "id": "srv_tho-mam-non_021",
+          "title": "Bé ngoan giúp mẹ",
+          "url": "audio/tho-mam-non/021.mp3",
+          "sizeBytes": 959032,
+          "sizeMb": "0.9"
+        },
+        {
+          "id": "srv_tho-mam-non_022",
+          "title": "Bé ơi",
+          "url": "audio/tho-mam-non/022.mp3",
+          "sizeBytes": 722860,
+          "sizeMb": "0.7"
+        },
+        {
+          "id": "srv_tho-mam-non_023",
+          "title": "Chia bánh",
+          "url": "audio/tho-mam-non/023.mp3",
+          "sizeBytes": 963604,
+          "sizeMb": "0.9"
+        },
+        {
+          "id": "srv_tho-mam-non_024",
+          "title": "gio an gio ngu gio choi",
+          "url": "audio/tho-mam-non/024.mp3",
+          "sizeBytes": 1411239,
+          "sizeMb": "1.3"
+        },
+        {
+          "id": "srv_tho-mam-non_025",
+          "title": "Giu gin do choi",
+          "url": "audio/tho-mam-non/025.mp3",
+          "sizeBytes": 2323435,
+          "sizeMb": "2.2"
+        },
+        {
+          "id": "srv_tho-mam-non_026",
+          "title": "hai chú gấu",
+          "url": "audio/tho-mam-non/026.mp3",
+          "sizeBytes": 1171748,
+          "sizeMb": "1.1"
+        },
+        {
+          "id": "srv_tho-mam-non_027",
+          "title": "Nho on",
+          "url": "audio/tho-mam-non/027.mp3",
+          "sizeBytes": 835709,
+          "sizeMb": "0.8"
+        },
+        {
+          "id": "srv_tho-mam-non_028",
+          "title": "Thỏ bông bị ốm",
+          "url": "audio/tho-mam-non/028.mp3",
+          "sizeBytes": 1549792,
+          "sizeMb": "1.5"
+        },
+        {
+          "id": "srv_tho-mam-non_029",
+          "title": "Đàn gà con",
+          "url": "audio/tho-mam-non/029.mp3",
+          "sizeBytes": 1451990,
+          "sizeMb": "1.4"
+        }
+      ]
+    },
+    {
+      "id": "goc-san-khoang-troi",
+      "icon": "🌿",
+      "freq": "FM 91.5",
+      "name": "Góc Sân & Khoảng Trời",
+      "tracks": [
+        {
+          "id": "srv_goc-san-khoang-troi_001",
+          "title": "Ao nha mua han",
+          "url": "audio/goc-san-khoang-troi/001.mp3",
+          "sizeBytes": 279613,
+          "sizeMb": "0.3"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_002",
+          "title": "Cai san",
+          "url": "audio/goc-san-khoang-troi/002.mp3",
+          "sizeBytes": 642402,
+          "sizeMb": "0.6"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_003",
+          "title": "Cau ca",
+          "url": "audio/goc-san-khoang-troi/003.mp3",
+          "sizeBytes": 1338304,
+          "sizeMb": "1.3"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_004",
+          "title": "Cay bang",
+          "url": "audio/goc-san-khoang-troi/004.mp3",
+          "sizeBytes": 517850,
+          "sizeMb": "0.5"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_005",
+          "title": "Cay da",
+          "url": "audio/goc-san-khoang-troi/005.mp3",
+          "sizeBytes": 678764,
+          "sizeMb": "0.6"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_006",
+          "title": "Cay dua",
+          "url": "audio/goc-san-khoang-troi/006.mp3",
+          "sizeBytes": 933301,
+          "sizeMb": "0.9"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_007",
+          "title": "Chom thu",
+          "url": "audio/goc-san-khoang-troi/007.mp3",
+          "sizeBytes": 304691,
+          "sizeMb": "0.3"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_008",
+          "title": "Con co trang muot",
+          "url": "audio/goc-san-khoang-troi/008.mp3",
+          "sizeBytes": 1272266,
+          "sizeMb": "1.2"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_009",
+          "title": "Con ga liep nhiep",
+          "url": "audio/goc-san-khoang-troi/009.mp3",
+          "sizeBytes": 667479,
+          "sizeMb": "0.6"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_010",
+          "title": "Con giong",
+          "url": "audio/goc-san-khoang-troi/010.mp3",
+          "sizeBytes": 295496,
+          "sizeMb": "0.3"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_011",
+          "title": "Con mat",
+          "url": "audio/goc-san-khoang-troi/011.mp3",
+          "sizeBytes": 363623,
+          "sizeMb": "0.3"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_012",
+          "title": "Con trau den long muot",
+          "url": "audio/goc-san-khoang-troi/012.mp3",
+          "sizeBytes": 1017311,
+          "sizeMb": "1.0"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_013",
+          "title": "Dam ma bac Giun",
+          "url": "audio/goc-san-khoang-troi/013.mp3",
+          "sizeBytes": 746474,
+          "sizeMb": "0.7"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_014",
+          "title": "Dan em",
+          "url": "audio/goc-san-khoang-troi/014.mp3",
+          "sizeBytes": 696319,
+          "sizeMb": "0.7"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_015",
+          "title": "Danh tam cuc",
+          "url": "audio/goc-san-khoang-troi/015.mp3",
+          "sizeBytes": 1440704,
+          "sizeMb": "1.4"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_016",
+          "title": "Dat",
+          "url": "audio/goc-san-khoang-troi/016.mp3",
+          "sizeBytes": 235728,
+          "sizeMb": "0.2"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_017",
+          "title": "Dong que",
+          "url": "audio/goc-san-khoang-troi/017.mp3",
+          "sizeBytes": 646163,
+          "sizeMb": "0.6"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_018",
+          "title": "Duong sang nha ban(1)",
+          "url": "audio/goc-san-khoang-troi/018.mp3",
+          "sizeBytes": 508237,
+          "sizeMb": "0.5"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_019",
+          "title": "Duong sang nha ban(2)",
+          "url": "audio/goc-san-khoang-troi/019.mp3",
+          "sizeBytes": 508237,
+          "sizeMb": "0.5"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_020",
+          "title": "Duong sang nha ban",
+          "url": "audio/goc-san-khoang-troi/020.mp3",
+          "sizeBytes": 508237,
+          "sizeMb": "0.5"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_021",
+          "title": "Em lon len roi",
+          "url": "audio/goc-san-khoang-troi/021.mp3",
+          "sizeBytes": 508655,
+          "sizeMb": "0.5"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_022",
+          "title": "Ghi o bo ao",
+          "url": "audio/goc-san-khoang-troi/022.mp3",
+          "sizeBytes": 256208,
+          "sizeMb": "0.2"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_023",
+          "title": "Goc san va khoang troi(1)",
+          "url": "audio/goc-san-khoang-troi/023.mp3",
+          "sizeBytes": 292570,
+          "sizeMb": "0.3"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_024",
+          "title": "Goc san va khoang troi",
+          "url": "audio/goc-san-khoang-troi/024.mp3",
+          "sizeBytes": 292570,
+          "sizeMb": "0.3"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_025",
+          "title": "Ha Noi",
+          "url": "audio/goc-san-khoang-troi/025.mp3",
+          "sizeBytes": 1039881,
+          "sizeMb": "1.0"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_026",
+          "title": "Hat gao lang ta",
+          "url": "audio/goc-san-khoang-troi/026.mp3",
+          "sizeBytes": 1469961,
+          "sizeMb": "1.4"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_027",
+          "title": "Hoa buoi",
+          "url": "audio/goc-san-khoang-troi/027.mp3",
+          "sizeBytes": 272090,
+          "sizeMb": "0.3"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_028",
+          "title": "Hoa luu",
+          "url": "audio/goc-san-khoang-troi/028.mp3",
+          "sizeBytes": 744384,
+          "sizeMb": "0.7"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_029",
+          "title": "Hop bao chim hoa mi",
+          "url": "audio/goc-san-khoang-troi/029.mp3",
+          "sizeBytes": 1012714,
+          "sizeMb": "1.0"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_030",
+          "title": "Huong nhan",
+          "url": "audio/goc-san-khoang-troi/030.mp3",
+          "sizeBytes": 1085857,
+          "sizeMb": "1.0"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_031",
+          "title": "Ke cho be nghe",
+          "url": "audio/goc-san-khoang-troi/031.mp3",
+          "sizeBytes": 848456,
+          "sizeMb": "0.8"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_032",
+          "title": "Khi me vang nha",
+          "url": "audio/goc-san-khoang-troi/032.mp3",
+          "sizeBytes": 1080423,
+          "sizeMb": "1.0"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_033",
+          "title": "Me om",
+          "url": "audio/goc-san-khoang-troi/033.mp3",
+          "sizeBytes": 1668492,
+          "sizeMb": "1.6"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_034",
+          "title": "Mua xuan-Mua he",
+          "url": "audio/goc-san-khoang-troi/034.mp3",
+          "sizeBytes": 504475,
+          "sizeMb": "0.5"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_035",
+          "title": "Mua",
+          "url": "audio/goc-san-khoang-troi/035.mp3",
+          "sizeBytes": 1743306,
+          "sizeMb": "1.7"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_036",
+          "title": "Ngam hoa",
+          "url": "audio/goc-san-khoang-troi/036.mp3",
+          "sizeBytes": 828394,
+          "sizeMb": "0.8"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_037",
+          "title": "Nghe thay doc tho",
+          "url": "audio/goc-san-khoang-troi/037.mp3",
+          "sizeBytes": 522448,
+          "sizeMb": "0.5"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_038",
+          "title": "Nua dem tinh giac",
+          "url": "audio/goc-san-khoang-troi/038.mp3",
+          "sizeBytes": 821706,
+          "sizeMb": "0.8"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_039",
+          "title": "O o o",
+          "url": "audio/goc-san-khoang-troi/039.mp3",
+          "sizeBytes": 931212,
+          "sizeMb": "0.9"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_040",
+          "title": "Que em",
+          "url": "audio/goc-san-khoang-troi/040.mp3",
+          "sizeBytes": 287554,
+          "sizeMb": "0.3"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_041",
+          "title": "Sao khong ve vang oi",
+          "url": "audio/goc-san-khoang-troi/041.mp3",
+          "sizeBytes": 1392639,
+          "sizeMb": "1.3"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_042",
+          "title": "Tha dieu",
+          "url": "audio/goc-san-khoang-troi/042.mp3",
+          "sizeBytes": 1086274,
+          "sizeMb": "1.0"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_043",
+          "title": "Thon xom vao mua",
+          "url": "audio/goc-san-khoang-troi/043.mp3",
+          "sizeBytes": 911150,
+          "sizeMb": "0.9"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_044",
+          "title": "Tieng noi",
+          "url": "audio/goc-san-khoang-troi/044.mp3",
+          "sizeBytes": 498206,
+          "sizeMb": "0.5"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_045",
+          "title": "Tieng vong keu",
+          "url": "audio/goc-san-khoang-troi/045.mp3",
+          "sizeBytes": 1786774,
+          "sizeMb": "1.7"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_046",
+          "title": "Trang oi tu dau den",
+          "url": "audio/goc-san-khoang-troi/046.mp3",
+          "sizeBytes": 1141863,
+          "sizeMb": "1.1"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_047",
+          "title": "Trang sang san nha em",
+          "url": "audio/goc-san-khoang-troi/047.mp3",
+          "sizeBytes": 731427,
+          "sizeMb": "0.7"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_048",
+          "title": "Trong trang",
+          "url": "audio/goc-san-khoang-troi/048.mp3",
+          "sizeBytes": 869772,
+          "sizeMb": "0.8"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_049",
+          "title": "Vuon cai",
+          "url": "audio/goc-san-khoang-troi/049.mp3",
+          "sizeBytes": 476054,
+          "sizeMb": "0.5"
+        },
+        {
+          "id": "srv_goc-san-khoang-troi_050",
+          "title": "Vuon em",
+          "url": "audio/goc-san-khoang-troi/050.mp3",
+          "sizeBytes": 472292,
+          "sizeMb": "0.5"
+        }
+      ]
+    },
+    {
+      "id": "nhac-xuan-mai",
+      "icon": "🎵",
+      "freq": "FM 95.0",
+      "name": "Nhạc Xuân Mai",
+      "tracks": [
+        {
+          "id": "srv_nhac-xuan-mai_001",
+          "title": "BaCongDiCho-XuanMai 36vu3 (1)",
+          "url": "audio/nhac-xuan-mai/001.mp3",
+          "sizeBytes": 1672825,
+          "sizeMb": "1.6"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_002",
+          "title": "BoLaTatCa-XuanMai-2894457",
+          "url": "audio/nhac-xuan-mai/002.mp3",
+          "sizeBytes": 4029434,
+          "sizeMb": "3.8"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_003",
+          "title": "CaVangBoi-XuanMai 34q2y (1)",
+          "url": "audio/nhac-xuan-mai/003.mp3",
+          "sizeBytes": 3558669,
+          "sizeMb": "3.4"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_004",
+          "title": "ChauVeOngMatTroi-XuanMai",
+          "url": "audio/nhac-xuan-mai/004.mp3",
+          "sizeBytes": 3080528,
+          "sizeMb": "2.9"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_005",
+          "title": "Chiongnaunau-XuanMai",
+          "url": "audio/nhac-xuan-mai/005.mp3",
+          "sizeBytes": 2264030,
+          "sizeMb": "2.2"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_006",
+          "title": "ChuMeoCon-BeXuanMai",
+          "url": "audio/nhac-xuan-mai/006.mp3",
+          "sizeBytes": 1492894,
+          "sizeMb": "1.4"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_007",
+          "title": "Conheodat-BeNa",
+          "url": "audio/nhac-xuan-mai/007.mp3",
+          "sizeBytes": 2520136,
+          "sizeMb": "2.4"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_008",
+          "title": "DiMauGiao-XuanMai",
+          "url": "audio/nhac-xuan-mai/008.mp3",
+          "sizeBytes": 3108527,
+          "sizeMb": "3.0"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_009",
+          "title": "DuoiMaiTruong-XuanMai-2834356",
+          "url": "audio/nhac-xuan-mai/009.mp3",
+          "sizeBytes": 3251615,
+          "sizeMb": "3.1"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_010",
+          "title": "EmDuaComChoMeDiCay-XuanMai",
+          "url": "audio/nhac-xuan-mai/010.mp3",
+          "sizeBytes": 806511,
+          "sizeMb": "0.8"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_011",
+          "title": "EmTapLaiOTo-XuanMai",
+          "url": "audio/nhac-xuan-mai/011.mp3",
+          "sizeBytes": 2720784,
+          "sizeMb": "2.6"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_012",
+          "title": "Gatrongmeoconcuncon-XuanMai",
+          "url": "audio/nhac-xuan-mai/012.mp3",
+          "sizeBytes": 996811,
+          "sizeMb": "1.0"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_013",
+          "title": "HongDamDau-XuanMai",
+          "url": "audio/nhac-xuan-mai/013.mp3",
+          "sizeBytes": 3960477,
+          "sizeMb": "3.8"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_014",
+          "title": "LienKhucCaNhaThuongNhau-XuanMai",
+          "url": "audio/nhac-xuan-mai/014.mp3",
+          "sizeBytes": 2476784,
+          "sizeMb": "2.4"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_015",
+          "title": "LopChungMinh-XuanMai-2659962",
+          "url": "audio/nhac-xuan-mai/015.mp3",
+          "sizeBytes": 1202407,
+          "sizeMb": "1.1"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_016",
+          "title": "Motconvit-XuanMai",
+          "url": "audio/nhac-xuan-mai/016.mp3",
+          "sizeBytes": 1842260,
+          "sizeMb": "1.8"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_017",
+          "title": "QuaGi-BeXuanMai",
+          "url": "audio/nhac-xuan-mai/017.mp3",
+          "sizeBytes": 4078937,
+          "sizeMb": "3.9"
+        },
+        {
+          "id": "srv_nhac-xuan-mai_018",
+          "title": "TruongChungChauLaTruongMamNon-Xuan",
+          "url": "audio/nhac-xuan-mai/018.mp3",
+          "sizeBytes": 2339236,
+          "sizeMb": "2.2"
+        }
+      ]
+    },
+    {
+      "id": "little-finger-song",
+      "icon": "🖐️",
+      "freq": "FM 98.5",
+      "name": "Little Finger Song",
+      "tracks": [
+        {
+          "id": "srv_little-finger-song_001",
+          "title": "Hello! - Super Simple Songs",
+          "url": "audio/little-finger-song/001.mp3",
+          "sizeBytes": 1964864,
+          "sizeMb": "1.9"
+        },
+        {
+          "id": "srv_little-finger-song_002",
+          "title": "How's The Weather- - Super Simple Songs",
+          "url": "audio/little-finger-song/002.mp3",
+          "sizeBytes": 3794713,
+          "sizeMb": "3.6"
+        },
+        {
+          "id": "srv_little-finger-song_003",
+          "title": "Five Little Monkeys - Super Simple Songs",
+          "url": "audio/little-finger-song/003.mp3",
+          "sizeBytes": 5174335,
+          "sizeMb": "4.9"
+        },
+        {
+          "id": "srv_little-finger-song_004",
+          "title": "If You're Happy - Super Simple Songs",
+          "url": "audio/little-finger-song/004.mp3",
+          "sizeBytes": 3625307,
+          "sizeMb": "3.5"
+        },
+        {
+          "id": "srv_little-finger-song_005",
+          "title": "The Bath Song - Original Kids Song - Super Simple Songs",
+          "url": "audio/little-finger-song/005.mp3",
+          "sizeBytes": 3733661,
+          "sizeMb": "3.6"
+        },
+        {
+          "id": "srv_little-finger-song_006",
+          "title": "Let's Go To The Zoo - Animal Song for Kids",
+          "url": "audio/little-finger-song/006.mp3",
+          "sizeBytes": 7388309,
+          "sizeMb": "7.0"
+        },
+        {
+          "id": "srv_little-finger-song_007",
+          "title": "The Animals On The Farm - Super Simple Songs",
+          "url": "audio/little-finger-song/007.mp3",
+          "sizeBytes": 4889944,
+          "sizeMb": "4.7"
+        },
+        {
+          "id": "srv_little-finger-song_008",
+          "title": "The Wheels On The Bus - Super Simple Songs",
+          "url": "audio/little-finger-song/008.mp3",
+          "sizeBytes": 4643695,
+          "sizeMb": "4.4"
+        },
+        {
+          "id": "srv_little-finger-song_009",
+          "title": "One Little Finger - Super Simple Songs",
+          "url": "audio/little-finger-song/009.mp3",
+          "sizeBytes": 4415876,
+          "sizeMb": "4.2"
+        },
+        {
+          "id": "srv_little-finger-song_010",
+          "title": "Rain Rain Go Away - Super Simple Songs - Sesame Street Nursery Rhyme Week",
+          "url": "audio/little-finger-song/010.mp3",
+          "sizeBytes": 4733537,
+          "sizeMb": "4.5"
+        },
+        {
+          "id": "srv_little-finger-song_011",
+          "title": "Open Shut Them - Super Simple Songs",
+          "url": "audio/little-finger-song/011.mp3",
+          "sizeBytes": 4370234,
+          "sizeMb": "4.2"
+        },
+        {
+          "id": "srv_little-finger-song_012",
+          "title": "Skidamarink (Animated Version) - Super Simple Songs",
+          "url": "audio/little-finger-song/012.mp3",
+          "sizeBytes": 4601167,
+          "sizeMb": "4.4"
+        },
+        {
+          "id": "srv_little-finger-song_013",
+          "title": "I Like You - Kids Songs - Super Simple Songs",
+          "url": "audio/little-finger-song/013.mp3",
+          "sizeBytes": 4104360,
+          "sizeMb": "3.9"
+        },
+        {
+          "id": "srv_little-finger-song_014",
+          "title": "What Do You Want For Christmas- - Santa's On His Way",
+          "url": "audio/little-finger-song/014.mp3",
+          "sizeBytes": 9331795,
+          "sizeMb": "8.9"
+        },
+        {
+          "id": "srv_little-finger-song_015",
+          "title": "Sweet Dreams (Goodnight Song) - Super Simple Songs",
+          "url": "audio/little-finger-song/015.mp3",
+          "sizeBytes": 5369328,
+          "sizeMb": "5.1"
+        }
+      ]
+    },
+    {
+      "id": "english-song",
+      "icon": "🇬🇧",
+      "freq": "FM 102.0",
+      "name": "English Song",
+      "tracks": [
+        {
+          "id": "srv_english-song_001",
+          "title": "11Old MacDonald Had a Farm - Mother Goose Club Nursery Rhymes",
+          "url": "audio/english-song/001.mp3",
+          "sizeBytes": 2667030,
+          "sizeMb": "2.5"
+        },
+        {
+          "id": "srv_english-song_002",
+          "title": "Are You Hungry-",
+          "url": "audio/english-song/002.mp3",
+          "sizeBytes": 3560810,
+          "sizeMb": "3.4"
+        },
+        {
+          "id": "srv_english-song_003",
+          "title": "BINGO - Super Simple Songs",
+          "url": "audio/english-song/003.mp3",
+          "sizeBytes": 5169214,
+          "sizeMb": "4.9"
+        },
+        {
+          "id": "srv_english-song_004",
+          "title": "Bye Bye Goodbye - Goodbye Song for Kids - Super Simple Songs",
+          "url": "audio/english-song/004.mp3",
+          "sizeBytes": 3774366,
+          "sizeMb": "3.6"
+        },
+        {
+          "id": "srv_english-song_005",
+          "title": "Clean Up Song - Kids Song for Tidying Up - Super Simple Songs",
+          "url": "audio/english-song/005.mp3",
+          "sizeBytes": 3398233,
+          "sizeMb": "3.2"
+        },
+        {
+          "id": "srv_english-song_006",
+          "title": "Count Move from Super Simple Songs",
+          "url": "audio/english-song/006.mp3",
+          "sizeBytes": 2102578,
+          "sizeMb": "2.0"
+        },
+        {
+          "id": "srv_english-song_007",
+          "title": "Do You Like Broccoli Ice Cream- - Super Simple Songs",
+          "url": "audio/english-song/007.mp3",
+          "sizeBytes": 4917927,
+          "sizeMb": "4.7"
+        },
+        {
+          "id": "srv_english-song_008",
+          "title": "Do You Like Pickle Pudding- - Super Simple Songs",
+          "url": "audio/english-song/008.mp3",
+          "sizeBytes": 4815804,
+          "sizeMb": "4.6"
+        },
+        {
+          "id": "srv_english-song_009",
+          "title": "Do You Like Spaghetti Yogurt- - Super Simple Songs",
+          "url": "audio/english-song/009.mp3",
+          "sizeBytes": 4585005,
+          "sizeMb": "4.4"
+        },
+        {
+          "id": "srv_english-song_010",
+          "title": "Dạy bé yêu biết đọc Tiếng Việt - Phần 3",
+          "url": "audio/english-song/010.mp3",
+          "sizeBytes": 31350484,
+          "sizeMb": "29.9"
+        },
+        {
+          "id": "srv_english-song_011",
+          "title": "Five Little Pumpkins - Pumpkin Song - Super Simple Songs",
+          "url": "audio/english-song/011.mp3",
+          "sizeBytes": 5903489,
+          "sizeMb": "5.6"
+        },
+        {
+          "id": "srv_english-song_012",
+          "title": "Happy Birthday Song - Happy Birthday To You - Birthday Song for Kids",
+          "url": "audio/english-song/012.mp3",
+          "sizeBytes": 1866415,
+          "sizeMb": "1.8"
+        },
+        {
+          "id": "srv_english-song_013",
+          "title": "Head Shoulders Knees Toes (Speeding Up) - Nursery Rhyme - Super Simple Songs",
+          "url": "audio/english-song/013.mp3",
+          "sizeBytes": 4548578,
+          "sizeMb": "4.3"
+        },
+        {
+          "id": "srv_english-song_014",
+          "title": "Hello Hello! - Kids Song - Nursery Rhymes - Super Simple Songs",
+          "url": "audio/english-song/014.mp3",
+          "sizeBytes": 2748564,
+          "sizeMb": "2.6"
+        },
+        {
+          "id": "srv_english-song_015",
+          "title": "Hello! - Super Simple Songs",
+          "url": "audio/english-song/015.mp3",
+          "sizeBytes": 1964864,
+          "sizeMb": "1.9"
+        },
+        {
+          "id": "srv_english-song_016",
+          "title": "Hide And Seek - Kids Songs - Super Simple Songs",
+          "url": "audio/english-song/016.mp3",
+          "sizeBytes": 6462436,
+          "sizeMb": "6.2"
+        },
+        {
+          "id": "srv_english-song_017",
+          "title": "How's The Weather- - Super Simple Songs",
+          "url": "audio/english-song/017.mp3",
+          "sizeBytes": 3794713,
+          "sizeMb": "3.6"
+        },
+        {
+          "id": "srv_english-song_018",
+          "title": "I Have A Pet - Animal Song - Super Simple Songs",
+          "url": "audio/english-song/018.mp3",
+          "sizeBytes": 4428458,
+          "sizeMb": "4.2"
+        },
+        {
+          "id": "srv_english-song_019",
+          "title": "I'm A Little Snowman - Super Simple Songs",
+          "url": "audio/english-song/019.mp3",
+          "sizeBytes": 2779854,
+          "sizeMb": "2.7"
+        }
+      ]
+    }
+  ]
+}

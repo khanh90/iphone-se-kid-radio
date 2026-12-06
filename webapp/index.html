@@ -57,6 +57,17 @@
 
         <!-- 1. TOP DISPLAY WINDOW (X: 3.846%..96.154%, Y: 6.410%..55.128%) -->
         <div id="radio-display" class="radio-display" role="region" aria-live="polite" aria-label="Màn hình hiển thị đài">
+          <!-- Live Server-to-Offline Download Progress Bar (shown only while syncing) -->
+          <div id="sync-banner" class="sync-banner" hidden>
+            <div class="sync-banner-row">
+              <span id="sync-banner-text" class="sync-banner-text">☁️ Đang tải kho bài Offline...</span>
+              <button type="button" id="btn-sync-stop-mini" class="sync-stop-mini" aria-label="Tạm dừng tải">⏸</button>
+            </div>
+            <div class="sync-progress-track">
+              <div id="sync-banner-fill" class="sync-progress-fill"></div>
+            </div>
+          </div>
+
           <div id="radio-vfd" class="radio-vfd">
             <div class="vfd-top-row">
               <div class="channel-pill">
@@ -263,6 +274,21 @@
             <input type="text" id="input-channel-name" inputmode="none" placeholder="Chạm để nhập tên kênh bằng phím ảo...">
             <button type="button" id="btn-save-channel" class="btn-primary">✓ Lưu kênh</button>
             <button type="button" id="btn-cancel-channel" class="btn-secondary">Hủy</button>
+          </div>
+        </div>
+
+        <!-- Server Catalog Sync Card (Download all MP3s from GitHub to Offline IndexedDB) -->
+        <div class="server-sync-box">
+          <div class="server-sync-header">
+            <strong>☁️ Kho bài trên Server (Tự động tải về máy để nghe Offline)</strong>
+            <span id="server-sync-badge" class="server-sync-badge">Sẵn sàng</span>
+          </div>
+          <div class="server-sync-controls">
+            <button type="button" id="btn-sync-server" class="btn-sync-server">⬇️ Tải / Đồng bộ từ Server</button>
+            <span id="server-sync-status" class="server-sync-status">Tải toàn bộ MP3 từ GitHub lưu vào máy (bỏ qua bài đã tải).</span>
+          </div>
+          <div id="admin-sync-track" class="sync-progress-track admin-sync-track" hidden>
+            <div id="admin-sync-fill" class="sync-progress-fill"></div>
           </div>
         </div>
 

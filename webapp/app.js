@@ -85,6 +85,20 @@ async function getOfflineAudio(id) {
   });
 }
 
+async function getAllOfflineIds() {
+  try {
+    const db = await openAudioDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).getAllKeys();
+      req.onsuccess = () => resolve(new Set(req.result || []));
+      req.onerror = () => resolve(new Set());
+    });
+  } catch {
+    return new Set();
+  }
+}
+
 async function deleteOfflineAudio(id) {
   try {
     const db = await openAudioDB();
@@ -223,6 +237,15 @@ const el = {
   vkTargetLabel: document.getElementById("vk-target-label"),
   vkViRow: document.getElementById("vk-vi-row"),
   vkKeys: document.getElementById("vk-keys"),
+  syncBanner: document.getElementById("sync-banner"),
+  syncBannerText: document.getElementById("sync-banner-text"),
+  syncBannerFill: document.getElementById("sync-banner-fill"),
+  btnSyncStopMini: document.getElementById("btn-sync-stop-mini"),
+  btnSyncServer: document.getElementById("btn-sync-server"),
+  serverSyncBadge: document.getElementById("server-sync-badge"),
+  serverSyncStatus: document.getElementById("server-sync-status"),
+  adminSyncTrack: document.getElementById("admin-sync-track"),
+  adminSyncFill: document.getElementById("admin-sync-fill"),
   inputOfflineFiles: document.getElementById("input-offline-files"),
   offlineStorageInfo: document.getElementById("offline-storage-info"),
   offlineImportStatus: document.getElementById("offline-import-status"),
@@ -355,10 +378,20 @@ async function playCurrentTrack(autoStart = true) {
   el.trackSubtitle.textContent = "Đang mở file MP3 Offline...";
 
   try {
-    const blob = await getOfflineAudio(track.id);
+    let blob = await getOfflineAudio(track.id);
+    if (!blob && track.url && navigator.onLine) {
+      el.trackSubtitle.textContent = "Đang tải nhanh bài này về máy...";
+      const resp = await fetch(`./${track.url}`);
+      if (resp.ok) {
+        blob = await resp.blob();
+        await saveOfflineAudio(track.id, blob, blob.size);
+      }
+    }
     if (!blob) {
       el.stateDot.dataset.state = "paused";
-      el.trackSubtitle.textContent = "File MP3 không còn trong bộ nhớ. Hãy nạp lại.";
+      el.trackSubtitle.textContent = navigator.onLine
+        ? "Bài chưa tải xong — Bấm tải từ Server trong Cài đặt"
+        : "Bài chưa được tải về máy trước khi tắt mạng";
       updatePlayButtonUI();
       return;
     }
@@ -1071,9 +1104,207 @@ if ("serviceWorker" in navigator) {
 }
 
 // ---------------------------------------------------------------------------
+// Server Catalog Auto-Sync & Offline Downloader (with Live Progress)
+// ---------------------------------------------------------------------------
+let isSyncingServer = false;
+let syncAbortRequested = false;
+
+function updateSyncProgressUI(done, total, currentName = "") {
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const label = currentName
+    ? `☁️ Đang tải Offline ${done}/${total} (${pct}%): ${currentName}`
+    : `☁️ Đang tải Offline ${done}/${total} bài (${pct}%)`;
+
+  if (el.syncBanner) {
+    el.syncBanner.hidden = false;
+    el.syncBannerText.textContent = label;
+    el.syncBannerFill.style.width = `${pct}%`;
+  }
+  if (el.adminSyncTrack) {
+    el.adminSyncTrack.hidden = false;
+    el.adminSyncFill.style.width = `${pct}%`;
+  }
+  if (el.serverSyncBadge) {
+    el.serverSyncBadge.textContent = `${done}/${total} (${pct}%)`;
+  }
+  if (el.serverSyncStatus) {
+    el.serverSyncStatus.textContent = label;
+  }
+}
+
+function setSyncButtonsActive(active) {
+  if (el.btnSyncServer) {
+    el.btnSyncServer.classList.toggle("syncing", active);
+    el.btnSyncServer.textContent = active ? "⏸ Tạm dừng tải" : "⬇️ Tải / Đồng bộ từ Server";
+  }
+}
+
+function mergeCatalogIntoState(catalog) {
+  if (!catalog || !Array.isArray(catalog.channels)) return;
+
+  // Keep any custom user channels that aren't in the server catalog
+  const serverIds = new Set(catalog.channels.map((c) => c.id));
+  const customChannels = state.channels.filter(
+    (c) => !serverIds.has(c.id) && c.tracks && c.tracks.length > 0
+  );
+
+  const mergedServerChannels = catalog.channels.map((sc) => {
+    const existing = state.channels.find((c) => c.id === sc.id);
+    const manualTracks = existing
+      ? existing.tracks.filter((t) => !String(t.id).startsWith("srv_"))
+      : [];
+    const serverTracks = sc.tracks.map((t) => ({
+      type: "offline",
+      id: t.id,
+      title: t.title,
+      url: t.url,
+      sizeMb: t.sizeMb,
+    }));
+    return {
+      id: sc.id,
+      icon: sc.icon,
+      freq: sc.freq,
+      name: sc.name,
+      tracks: [...serverTracks, ...manualTracks],
+    };
+  });
+
+  state.channels = [...mergedServerChannels, ...customChannels];
+  if (state.channelIndex >= state.channels.length) state.channelIndex = 0;
+  saveState();
+  renderRadioUI();
+  if (el.parentDialog.open) syncAdminControls();
+}
+
+async function syncFromServer({ silentIfOffline = false } = {}) {
+  if (isSyncingServer) {
+    syncAbortRequested = true;
+    return;
+  }
+  if (!navigator.onLine) {
+    if (!silentIfOffline && el.serverSyncStatus) {
+      el.serverSyncStatus.textContent = "Đang không có mạng. Hãy bật Wi-Fi để tải kho bài về máy!";
+    }
+    return;
+  }
+
+  isSyncingServer = true;
+  syncAbortRequested = false;
+  setSyncButtonsActive(true);
+
+  try {
+    if (el.serverSyncStatus) {
+      el.serverSyncStatus.textContent = "Đang kiểm tra danh sách bài trên Server...";
+    }
+    const catResp = await fetch("./audio/catalog.json", { cache: "no-store" });
+    if (!catResp.ok) throw new Error("catalog_not_found");
+    const catalog = await catResp.json();
+    mergeCatalogIntoState(catalog);
+
+    const allServerTracks = catalog.channels.flatMap((c) => c.tracks);
+    const total = allServerTracks.length;
+    if (total === 0) {
+      isSyncingServer = false;
+      setSyncButtonsActive(false);
+      return;
+    }
+
+    const existingIds = await getAllOfflineIds();
+    let done = allServerTracks.filter((t) => existingIds.has(t.id)).length;
+
+    if (done === total) {
+      state.serverCatalogVersion = catalog.version;
+      saveState();
+      if (el.syncBanner) el.syncBanner.hidden = true;
+      if (el.serverSyncBadge) el.serverSyncBadge.textContent = `Đủ ${total}/${total} bài ✓`;
+      if (el.serverSyncStatus) {
+        el.serverSyncStatus.textContent = `Đã lưu đủ ${total} bài (${catalog.totalMb} MB) Offline trong máy! Có thể bật Chế độ máy bay ✈️`;
+      }
+      if (el.adminSyncTrack) {
+        el.adminSyncTrack.hidden = false;
+        el.adminSyncFill.style.width = "100%";
+      }
+      refreshOfflineStorageInfo();
+      return;
+    }
+
+    updateSyncProgressUI(done, total);
+
+    for (const tr of allServerTracks) {
+      if (syncAbortRequested) break;
+      if (existingIds.has(tr.id)) continue;
+
+      updateSyncProgressUI(done, total, tr.title);
+      try {
+        const resp = await fetch(`./${tr.url}`);
+        if (resp.ok) {
+          const blob = await resp.blob();
+          await saveOfflineAudio(tr.id, blob, blob.size);
+          existingIds.add(tr.id);
+          done += 1;
+          updateSyncProgressUI(done, total, tr.title);
+          if (done % 5 === 0) refreshOfflineStorageInfo();
+        }
+      } catch {
+        // Skip transient network error; user can resume anytime
+      }
+    }
+
+    refreshOfflineStorageInfo();
+    if (syncAbortRequested) {
+      if (el.syncBanner) el.syncBanner.hidden = true;
+      if (el.serverSyncStatus) {
+        el.serverSyncStatus.textContent = `Đã tạm dừng (${done}/${total} bài). Bấm lại để tải tiếp phần còn lại.`;
+      }
+    } else if (done === total) {
+      state.serverCatalogVersion = catalog.version;
+      saveState();
+      if (el.syncBannerText) {
+        el.syncBannerText.textContent = `✅ Đã tải xong ${total}/${total} bài Offline! Bật Chế độ máy bay được rồi ✈️`;
+      }
+      setTimeout(() => {
+        if (el.syncBanner) el.syncBanner.hidden = true;
+      }, 4500);
+      if (el.serverSyncBadge) el.serverSyncBadge.textContent = `Đủ ${total}/${total} bài ✓`;
+      if (el.serverSyncStatus) {
+        el.serverSyncStatus.textContent = `Hoàn tất! Đã lưu đủ ${total} bài (${catalog.totalMb} MB) Offline ✈️`;
+      }
+    } else {
+      if (el.syncBanner) el.syncBanner.hidden = true;
+      if (el.serverSyncStatus) {
+        el.serverSyncStatus.textContent = `Đã tải ${done}/${total} bài. Bấm lại để tải nốt các bài còn thiếu.`;
+      }
+    }
+  } catch {
+    if (el.syncBanner) el.syncBanner.hidden = true;
+    if (el.serverSyncStatus) {
+      el.serverSyncStatus.textContent = "Không tải được danh sách từ Server. Kiểm tra kết nối mạng.";
+    }
+  } finally {
+    isSyncingServer = false;
+    syncAbortRequested = false;
+    setSyncButtonsActive(false);
+  }
+}
+
+if (el.btnSyncServer) {
+  el.btnSyncServer.addEventListener("click", () => syncFromServer({ silentIfOffline: false }));
+}
+if (el.btnSyncStopMini) {
+  el.btnSyncStopMini.addEventListener("click", () => {
+    syncAbortRequested = true;
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Init
 // ---------------------------------------------------------------------------
 updateClock();
 setInterval(updateClock, 1000);
 applyCalibration();
 renderRadioUI();
+
+// Auto-sync server MP3 library on first load (or if incomplete while online)
+if (navigator.onLine) {
+  syncFromServer({ silentIfOffline: true });
+}

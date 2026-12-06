@@ -1287,3 +1287,124 @@ html, body {
   height: 30px;
   font-size: 12.5px;
 }
+
+/* Live Server-to-Offline Download Banner (inside Display Window) */
+.sync-banner {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  z-index: 35;
+  background: rgba(255, 253, 248, 0.96);
+  border: 1.5px solid #bfe3ff;
+  border-radius: 14px;
+  padding: 5px 10px 7px;
+  box-shadow: 0 6px 18px rgba(62, 51, 74, 0.14);
+}
+
+.sync-banner-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.sync-banner-text {
+  font-size: clamp(9.5px, 1.6vw, 12px);
+  font-weight: 800;
+  color: #2f6594;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sync-stop-mini {
+  border: 0;
+  background: #e6f3ff;
+  color: #2f6594;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sync-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #e3f1fc;
+  overflow: hidden;
+}
+
+.sync-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5eb8ff, #42cf8c);
+  transition: width 0.25s ease;
+}
+
+/* Server Sync Box in Parent Settings */
+.server-sync-box {
+  background: #eef7ff;
+  border: 1.5px solid #c3e2fc;
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.server-sync-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: #1f5380;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.server-sync-badge {
+  font-size: 11px;
+  font-weight: 800;
+  color: #1f5380;
+  background: #d4ebff;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.server-sync-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-sync-server {
+  border: 0;
+  background: linear-gradient(180deg, #62bcf8, #3d9ee6);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  font-family: inherit;
+  padding: 9px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(61, 158, 230, 0.28);
+}
+
+.btn-sync-server.syncing {
+  background: linear-gradient(180deg, #ff9d76, #f07654);
+}
+
+.server-sync-status {
+  font-size: 12px;
+  color: #416d91;
+}
+
+.admin-sync-track {
+  margin-top: 9px;
+}
