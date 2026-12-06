@@ -1196,7 +1196,7 @@ async function syncFromServer({ silentIfOffline = false } = {}) {
     if (el.serverSyncStatus) {
       el.serverSyncStatus.textContent = "Đang kiểm tra danh sách bài trên Server...";
     }
-    const catResp = await fetch("./audio/catalog.json", { cache: "no-store" });
+    const catResp = await fetch(`./audio/catalog.json?t=${Date.now()}`, { cache: "no-store" });
     if (!catResp.ok) throw new Error("catalog_not_found");
     const catalog = await catResp.json();
     mergeCatalogIntoState(catalog);
@@ -1304,7 +1304,24 @@ setInterval(updateClock, 1000);
 applyCalibration();
 renderRadioUI();
 
-// Auto-sync server MP3 library on first load (or if incomplete while online)
-if (navigator.onLine) {
+// Auto-sync server MP3 library on first load, Wi-Fi reconnect, screen wake, and every 10 minutes (no refresh needed!)
+let lastAutoSyncCheck = 0;
+function triggerAutoSyncCheck(force = false) {
+  if (!navigator.onLine || isSyncingServer) return;
+  const now = Date.now();
+  if (!force && now - lastAutoSyncCheck < 2 * 60 * 1000) return;
+  lastAutoSyncCheck = now;
   syncFromServer({ silentIfOffline: true });
 }
+
+if (navigator.onLine) {
+  triggerAutoSyncCheck(true);
+}
+
+window.addEventListener("online", () => triggerAutoSyncCheck(true));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    triggerAutoSyncCheck(false);
+  }
+});
+setInterval(() => triggerAutoSyncCheck(false), 10 * 60 * 1000);

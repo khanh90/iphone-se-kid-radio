@@ -1,4 +1,4 @@
-const CACHE_NAME = "kid-radio-pwa-v13";
+const CACHE_NAME = "kid-radio-pwa-v14";
 const APP_SHELL = [
   "./",
   "./index.html",
