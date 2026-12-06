@@ -442,6 +442,33 @@ body.mini-video-mode .radio-vfd {
   box-shadow: 0 2px 0 var(--ink);
 }
 
+.battery-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(9.5px, 1.65vw, 13px);
+  font-weight: 900;
+  color: var(--ink);
+  background: #c8f7d4;
+  border: 2.5px solid var(--ink);
+  padding: 2px 7px;
+  border-radius: 10px;
+  box-shadow: 0 2px 0 var(--ink);
+  white-space: nowrap;
+}
+
+.battery-badge[data-level="mid"] {
+  background: #ffe8a3;
+}
+
+.battery-badge[data-level="low"] {
+  background: #ff7aa2;
+  color: #ffffff;
+  animation: pulse-dot 1s infinite ease-in-out;
+}
+
+.battery-badge[data-charging="true"] {
+  background: #7bf092;
+}
+
 .repeat-pill {
   border: 2.5px solid var(--ink);
   background: #ffffff;

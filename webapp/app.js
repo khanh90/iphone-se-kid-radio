@@ -1,14 +1,14 @@
 /* ==========================================================================
-   iPhone SE Kid's Radio — Hybrid Offline (IndexedDB + Audio) & YouTube Engine
+   iPhone SE Kid's Radio — 100% PURE OFFLINE MP3 ENGINE (IndexedDB + Audio)
+   Zero external network requests. Works completely in Airplane Mode.
    ========================================================================== */
 
-const STORAGE_KEY = "kid_radio_iphone_se_v2";
+const STORAGE_KEY = "kid_radio_offline_mp3_v3";
 const IDB_NAME = "kid_radio_audio_db";
 const IDB_STORE = "tracks";
 
 const DEFAULT_DATA = {
   pin: "1234",
-  displayMode: "radio", // "radio" | "mini-video"
   repeatMode: "all", // "all" | "one"
   clickSfx: true,
   calGrid: false,
@@ -16,68 +16,43 @@ const DEFAULT_DATA = {
   offsetY: 0,
   channelIndex: 0,
   trackIndex: 0,
+  // Smart battery estimator for iOS Safari (where navigator.getBattery is blocked)
+  batteryPctEst: 100,
+  batteryLastTick: Date.now(),
   channels: [
     {
       id: "vn-danh-van",
       icon: "🇻🇳",
       freq: "FM 88.5",
       name: "TẬP ĐÁNH VẦN TIẾNG VIỆT",
-      tracks: [
-        { type: "youtube", id: "kCwxYLWsVA8", title: "Ôn hè — Tập đánh vần tiếng Việt 2026 (4-6 tuổi)" },
-        { type: "youtube", id: "EGgYH55yqIk", title: "Tập đánh vần (Trang 43–46 • Bản chậm)" },
-        { type: "youtube", id: "g_kAqPzSrZc", title: "Tập đánh vần (Trang 47–50 • Bản chậm)" },
-        { type: "youtube", id: "JQt3_rbIiXw", title: "Tập đánh vần (Trang 51–55 • Bản chậm)" },
-        { type: "youtube", id: "lxFQEBf4Ivc", title: "Tập đánh vần (Trang 56–62 • Bản chậm)" },
-        { type: "youtube", id: "jDZ265kx-K0", title: "Tập đánh vần (Trang 63–69 • Bản chậm)" },
-        { type: "youtube", id: "XLn6jo-_gq8", title: "Tập đánh vần (Trang 70–73 • Bản chậm)" },
-        { type: "youtube", id: "YTyXoC0oyzM", title: "Tập đánh vần (Trang 74–78 • Bản chậm)" },
-        { type: "youtube", id: "X65Wqmquwx4", title: "Tập đánh vần (Trang 79–84 • Bản chậm)" },
-        { type: "youtube", id: "yIQRle4Y9Co", title: "Tập đánh vần (Trang 85–90 • Bản chậm)" },
-        { type: "youtube", id: "6qb4hV6PglE", title: "Tập đánh vần (Trang 91–99 • Bản chậm)" },
-        { type: "youtube", id: "Lf5vZbtX5Yo", title: "Tập đánh vần (Trang 101–106 • Bản chậm)" },
-        { type: "youtube", id: "Z61TeAf840o", title: "Tập đánh vần (Trang 107–112 • Bản chậm)" },
-        { type: "youtube", id: "lO-SG7-AL0A", title: "Tập đánh vần (Trang 113–117 • Bản chậm)" },
-        { type: "youtube", id: "kMGcuc6RvRo", title: "Tập đánh vần (Trang 118–122 • Bản chậm)" },
-      ],
+      tracks: [],
     },
     {
       id: "stories",
       icon: "📖",
       freq: "FM 92.0",
       name: "THƠ & KỂ CHUYỆN BÉ YÊU",
-      tracks: [
-        { type: "youtube", id: "7k6WGi0ce6Q", title: "Những Bài Thơ Hay Giúp Bé Phát Triển Ngôn Ngữ (Thơ Mầm Non)" },
-        { type: "youtube", id: "1ZYbU82GVz4", title: "Nhạc Ru Ngủ Êm Dịu Cho Bé" },
-        { type: "youtube", id: "lFcSrYw-ARY", title: "Âm Thanh Thiên Nhiên Thư Giãn" },
-      ],
+      tracks: [],
     },
     {
       id: "en-kids",
       icon: "🇬🇧",
       freq: "FM 96.5",
       name: "TIẾNG ANH BÉ YÊU",
-      tracks: [
-        { type: "youtube", id: "hq3yfQnllfQ", title: "Phonics Song with TWO Words" },
-        { type: "youtube", id: "e_04ZrNroTo", title: "Wheels on the Bus — CoComelon" },
-        { type: "youtube", id: "yCjJyiqpAuU", title: "Twinkle Twinkle Little Star" },
-      ],
+      tracks: [],
     },
     {
       id: "music",
       icon: "🎵",
       freq: "FM 101.2",
       name: "NHẠC THIẾU NHI VUI",
-      tracks: [
-        { type: "youtube", id: "XqZsoesa55w", title: "Baby Shark Dance" },
-        { type: "youtube", id: "75p-N9YKqNo", title: "ABC Song — Bảng Chữ Cái" },
-        { type: "youtube", id: "DR-cfDsHCGA", title: "Count to 10 — Tập Đếm Số" },
-      ],
+      tracks: [],
     },
   ],
 };
 
 // ---------------------------------------------------------------------------
-// IndexedDB Offline Audio Store (100% Airplane Mode / No Wi-Fi)
+// IndexedDB Offline MP3 Store (100% Airplane Mode / No Wi-Fi)
 // ---------------------------------------------------------------------------
 function openAudioDB() {
   return new Promise((resolve, reject) => {
@@ -127,6 +102,20 @@ async function deleteOfflineAudio(id) {
   }
 }
 
+async function clearAllOfflineAudio() {
+  try {
+    const db = await openAudioDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch {
+    // Ignore
+  }
+}
+
 async function getOfflineStats() {
   try {
     const db = await openAudioDB();
@@ -163,16 +152,12 @@ function loadState() {
 }
 
 let state = loadState();
-let ytPlayer = null;
-let ytReady = false;
 let isPlaying = false;
-let activeEngine = "none"; // "offline" | "youtube" | "none"
 let currentBlobUrl = null;
-let loadedOfflineTrackId = null;
-let progressTimer = null;
+let loadedTrackId = null;
 let sleepEndTime = null;
 let sleepTimerInterval = null;
-let consecutiveErrors = 0;
+let hasRealBatteryAPI = false;
 
 function saveState() {
   try {
@@ -194,10 +179,6 @@ function currentTrack() {
   return ch.tracks[state.trackIndex];
 }
 
-function trackType(track) {
-  return track && track.type === "offline" ? "offline" : "youtube";
-}
-
 // ---------------------------------------------------------------------------
 // DOM References
 // ---------------------------------------------------------------------------
@@ -207,7 +188,7 @@ const el = {
   channelFreq: document.getElementById("channel-freq"),
   channelName: document.getElementById("channel-name"),
   radioClock: document.getElementById("radio-clock"),
-  sourceBadge: document.getElementById("source-badge"),
+  batteryBadge: document.getElementById("battery-badge"),
   trackCounter: document.getElementById("track-counter"),
   trackTitle: document.getElementById("track-title"),
   trackSubtitle: document.getElementById("track-subtitle"),
@@ -218,7 +199,6 @@ const el = {
   progressFill: document.getElementById("progress-fill"),
   sleepBadge: document.getElementById("sleep-badge"),
   calOverlay: document.getElementById("calibration-overlay"),
-  miniVideoShield: document.getElementById("mini-video-shield"),
 
   btnPrev: document.getElementById("btn-prev"),
   btnPlay: document.getElementById("btn-play"),
@@ -237,6 +217,7 @@ const el = {
   parentDialog: document.getElementById("parent-dialog"),
   adminChannelSelect: document.getElementById("admin-channel-select"),
   btnAddChannel: document.getElementById("btn-add-channel"),
+  btnDelChannel: document.getElementById("btn-del-channel"),
   newChannelBox: document.getElementById("new-channel-box"),
   channelIconPicker: document.getElementById("channel-icon-picker"),
   inputChannelName: document.getElementById("input-channel-name"),
@@ -249,14 +230,11 @@ const el = {
   inputOfflineFiles: document.getElementById("input-offline-files"),
   offlineStorageInfo: document.getElementById("offline-storage-info"),
   offlineImportStatus: document.getElementById("offline-import-status"),
-  addVideoForm: document.getElementById("add-video-form"),
-  inputYtUrl: document.getElementById("input-yt-url"),
-  inputYtTitle: document.getElementById("input-yt-title"),
   adminTrackList: document.getElementById("admin-track-list"),
 
-  selectDisplayMode: document.getElementById("select-display-mode"),
   selectRepeatMode: document.getElementById("select-repeat-mode"),
   selectSleepTimer: document.getElementById("select-sleep-timer"),
+  btnBatteryFull: document.getElementById("btn-battery-full"),
   toggleClickSfx: document.getElementById("toggle-click-sfx"),
   toggleCalGrid: document.getElementById("toggle-cal-grid"),
   rangeOffsetX: document.getElementById("range-offset-x"),
@@ -297,20 +275,16 @@ function playClickSfx(freq = 540, duration = 0.045) {
 }
 
 // ---------------------------------------------------------------------------
-// Native Offline <audio> Engine Events
+// Native Offline MP3 <audio> Engine
 // ---------------------------------------------------------------------------
 el.offlineAudio.addEventListener("play", () => {
-  if (activeEngine !== "offline") return;
   isPlaying = true;
-  consecutiveErrors = 0;
   el.stateDot.dataset.state = "playing";
-  el.trackSubtitle.textContent = "Đang phát Offline (Không cần mạng ✈️)";
+  el.trackSubtitle.textContent = "Đang phát Offline ✈️ (Không cần mạng)";
   updatePlayButtonUI();
-  renderRepeatUI();
 });
 
 el.offlineAudio.addEventListener("pause", () => {
-  if (activeEngine !== "offline") return;
   if (!el.offlineAudio.ended) {
     isPlaying = false;
     el.stateDot.dataset.state = "paused";
@@ -320,7 +294,6 @@ el.offlineAudio.addEventListener("pause", () => {
 });
 
 el.offlineAudio.addEventListener("timeupdate", () => {
-  if (activeEngine !== "offline") return;
   const cur = el.offlineAudio.currentTime || 0;
   const dur = el.offlineAudio.duration || 0;
   el.timeCurrent.textContent = formatTime(cur);
@@ -330,7 +303,6 @@ el.offlineAudio.addEventListener("timeupdate", () => {
 });
 
 el.offlineAudio.addEventListener("ended", () => {
-  if (activeEngine !== "offline") return;
   if (state.repeatMode === "one") {
     el.offlineAudio.currentTime = 0;
     el.offlineAudio.play().catch(() => {});
@@ -341,121 +313,11 @@ el.offlineAudio.addEventListener("ended", () => {
 });
 
 el.offlineAudio.addEventListener("error", () => {
-  if (activeEngine !== "offline") return;
   isPlaying = false;
   el.stateDot.dataset.state = "paused";
-  el.trackSubtitle.textContent = "Không đọc được file âm thanh offline này.";
+  el.trackSubtitle.textContent = "Không đọc được file MP3 này. Hãy nạp lại.";
   updatePlayButtonUI();
-  renderRepeatUI();
 });
-
-// ---------------------------------------------------------------------------
-// YouTube IFrame Player API (Loaded only when online)
-// ---------------------------------------------------------------------------
-function loadYouTubeAPI() {
-  if (!navigator.onLine) return;
-  if (window.YT && window.YT.Player) return;
-  const tag = document.createElement("script");
-  tag.src = "https://www.youtube.com/iframe_api";
-  tag.onerror = () => {
-    // Offline mode: silently skip YouTube API
-  };
-  document.head.appendChild(tag);
-}
-
-window.addEventListener("online", () => {
-  if (!ytReady) loadYouTubeAPI();
-});
-
-window.onYouTubeIframeAPIReady = function () {
-  const track = currentTrack();
-  const initialId = track && trackType(track) === "youtube" ? track.id : "";
-  ytPlayer = new YT.Player("yt-player", {
-    videoId: initialId,
-    playerVars: {
-      autoplay: 0,
-      controls: 0,
-      disablekb: 1,
-      fs: 0,
-      modestbranding: 1,
-      playsinline: 1,
-      rel: 0,
-      iv_load_policy: 3,
-    },
-    events: {
-      onReady: () => {
-        ytReady = true;
-        renderRadioUI();
-      },
-      onStateChange: onYTStateChange,
-      onError: onYTError,
-    },
-  });
-};
-
-function onYTStateChange(event) {
-  if (activeEngine !== "youtube") return;
-  const s = event.data;
-  if (s === YT.PlayerState.PLAYING) {
-    isPlaying = true;
-    consecutiveErrors = 0;
-    el.stateDot.dataset.state = "playing";
-    el.trackSubtitle.textContent = "Đang phát YouTube trên Đài Học Tập";
-    startProgressLoop();
-  } else if (s === YT.PlayerState.BUFFERING) {
-    el.stateDot.dataset.state = "loading";
-    el.trackSubtitle.textContent = "Đang dò sóng kênh...";
-  } else if (s === YT.PlayerState.PAUSED || s === YT.PlayerState.CUED) {
-    isPlaying = false;
-    el.stateDot.dataset.state = "paused";
-    el.trackSubtitle.textContent = "Đã tạm dừng — Nhấn ▶ để nghe tiếp";
-    stopProgressLoop();
-  } else if (s === YT.PlayerState.ENDED) {
-    if (state.repeatMode === "one" && ytPlayer && typeof ytPlayer.seekTo === "function") {
-      ytPlayer.seekTo(0, true);
-      ytPlayer.playVideo();
-      return;
-    }
-    isPlaying = false;
-    stopProgressLoop();
-    nextTrack(true);
-  }
-  updatePlayButtonUI();
-  renderRepeatUI();
-}
-
-function onYTError() {
-  if (activeEngine !== "youtube") return;
-  consecutiveErrors += 1;
-  el.stateDot.dataset.state = "paused";
-  el.trackSubtitle.textContent = "Video bị hạn chế nhúng — Đang chuyển bài...";
-  const ch = currentChannel();
-  if (ch && ch.tracks.length > 1 && consecutiveErrors < ch.tracks.length) {
-    setTimeout(() => nextTrack(true), 1200);
-  } else {
-    el.trackSubtitle.textContent = "Không phát được video. Hãy thêm file Offline hoặc đổi link YouTube.";
-  }
-}
-
-function startProgressLoop() {
-  stopProgressLoop();
-  progressTimer = setInterval(() => {
-    if (activeEngine !== "youtube" || !ytReady || !ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
-    const cur = ytPlayer.getCurrentTime() || 0;
-    const dur = ytPlayer.getDuration() || 0;
-    el.timeCurrent.textContent = formatTime(cur);
-    el.timeTotal.textContent = formatTime(dur);
-    const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
-    el.progressFill.style.width = `${pct.toFixed(1)}%`;
-  }, 500);
-}
-
-function stopProgressLoop() {
-  if (progressTimer) {
-    clearInterval(progressTimer);
-    progressTimer = null;
-  }
-}
 
 function formatTime(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "0:00";
@@ -466,19 +328,11 @@ function formatTime(sec) {
 }
 
 // ---------------------------------------------------------------------------
-// Unified Hybrid Playback Controls (Offline Audio + YouTube)
+// Playback Controls
 // ---------------------------------------------------------------------------
-function stopAllEngines() {
-  stopProgressLoop();
+function stopPlayback() {
   if (!el.offlineAudio.paused) {
     el.offlineAudio.pause();
-  }
-  if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === "function") {
-    try {
-      ytPlayer.pauseVideo();
-    } catch {
-      // Ignore
-    }
   }
   isPlaying = false;
 }
@@ -486,118 +340,71 @@ function stopAllEngines() {
 async function playCurrentTrack(autoStart = true) {
   const track = currentTrack();
   renderRadioUI();
-  stopAllEngines();
+  stopPlayback();
 
   if (!track) {
-    activeEngine = "none";
-    el.trackTitle.textContent = "Kênh chưa có bài học";
-    el.trackSubtitle.textContent = "Giữ nút KÊNH 2.5 giây để phụ huynh thêm bài Offline / YouTube";
+    el.progressFill.style.width = "0%";
+    el.timeCurrent.textContent = "0:00";
+    el.timeTotal.textContent = "0:00";
+    el.stateDot.dataset.state = "paused";
+    el.trackTitle.textContent = "Kênh chưa có file MP3";
+    el.trackSubtitle.textContent = "Giữ nút KÊNH 2.5 giây → nạp file .mp3 Offline";
+    updatePlayButtonUI();
     return;
   }
 
   el.progressFill.style.width = "0%";
   el.timeCurrent.textContent = "0:00";
   el.timeTotal.textContent = "0:00";
+  el.stateDot.dataset.state = "loading";
+  el.trackSubtitle.textContent = "Đang mở file MP3 Offline...";
 
-  // --- OFFLINE AUDIO ENGINE ---
-  if (trackType(track) === "offline") {
-    activeEngine = "offline";
-    el.stateDot.dataset.state = "loading";
-    el.trackSubtitle.textContent = "Đang mở file âm thanh Offline...";
-    try {
-      const blob = await getOfflineAudio(track.id);
-      if (!blob) {
-        el.stateDot.dataset.state = "paused";
-        el.trackSubtitle.textContent = "File offline không còn trong bộ nhớ. Hãy nạp lại.";
-        return;
-      }
-      if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
-      currentBlobUrl = URL.createObjectURL(blob);
-      loadedOfflineTrackId = track.id;
-      el.offlineAudio.src = currentBlobUrl;
-      if (autoStart) {
-        await el.offlineAudio.play();
-      }
-    } catch {
+  try {
+    const blob = await getOfflineAudio(track.id);
+    if (!blob) {
       el.stateDot.dataset.state = "paused";
-      el.trackSubtitle.textContent = "Nhấn ▶ để phát bài Offline";
+      el.trackSubtitle.textContent = "File MP3 không còn trong bộ nhớ. Hãy nạp lại.";
+      updatePlayButtonUI();
+      return;
+    }
+    if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+    currentBlobUrl = URL.createObjectURL(blob);
+    loadedTrackId = track.id;
+    el.offlineAudio.src = currentBlobUrl;
+    if (autoStart) {
+      await el.offlineAudio.play();
+    } else {
+      el.stateDot.dataset.state = "paused";
+      el.trackSubtitle.textContent = "Sẵn sàng — Nhấn ▶ để bắt đầu nghe!";
       updatePlayButtonUI();
     }
-    return;
-  }
-
-  // --- YOUTUBE ENGINE ---
-  activeEngine = "youtube";
-  if (!navigator.onLine) {
+  } catch {
     el.stateDot.dataset.state = "paused";
-    const ch = currentChannel();
-    const offlineIdx = ch ? ch.tracks.findIndex((t) => trackType(t) === "offline") : -1;
-    if (offlineIdx >= 0 && offlineIdx !== state.trackIndex) {
-      el.trackSubtitle.textContent = "Đang Offline — Tự chuyển sang bài Offline ✈️";
-      state.trackIndex = offlineIdx;
-      saveState();
-      setTimeout(() => playCurrentTrack(autoStart), 700);
-    } else {
-      el.trackSubtitle.textContent = "Đang không có mạng — Hãy thêm file MP3/M4A Offline!";
-    }
+    el.trackSubtitle.textContent = "Nhấn ▶ để phát bài MP3 Offline";
     updatePlayButtonUI();
-    return;
-  }
-
-  if (!ytReady || !ytPlayer) {
-    loadYouTubeAPI();
-    el.trackSubtitle.textContent = "Đang kết nối YouTube...";
-    return;
-  }
-
-  if (autoStart) {
-    ytPlayer.loadVideoById(track.id);
-    ytPlayer.playVideo();
-  } else {
-    ytPlayer.cueVideoById(track.id);
   }
 }
 
 async function togglePlay() {
   playClickSfx(isPlaying ? 440 : 620);
   const track = currentTrack();
-  if (!track) return;
+  if (!track) {
+    el.trackSubtitle.textContent = "Kênh trống — Giữ nút KÊNH 2.5 giây để nạp file MP3!";
+    return;
+  }
 
-  if (trackType(track) === "offline") {
-    if (activeEngine === "offline" && loadedOfflineTrackId === track.id && el.offlineAudio.src) {
-      if (el.offlineAudio.paused) {
-        try {
-          await el.offlineAudio.play();
-        } catch {
-          // Ignore
-        }
-      } else {
-        el.offlineAudio.pause();
+  if (loadedTrackId === track.id && el.offlineAudio.src) {
+    if (el.offlineAudio.paused) {
+      try {
+        await el.offlineAudio.play();
+      } catch {
+        // Ignore
       }
     } else {
-      await playCurrentTrack(true);
+      el.offlineAudio.pause();
     }
-    return;
-  }
-
-  // YouTube track
-  if (!navigator.onLine) {
-    playCurrentTrack(true);
-    return;
-  }
-  if (!ytReady || !ytPlayer) return;
-  if (activeEngine !== "youtube") {
-    await playCurrentTrack(true);
-    return;
-  }
-  if (isPlaying) {
-    ytPlayer.pauseVideo();
   } else {
-    const curData = ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
-    if (!curData || curData.video_id !== track.id) {
-      ytPlayer.loadVideoById(track.id);
-    }
-    ytPlayer.playVideo();
+    await playCurrentTrack(true);
   }
 }
 
@@ -629,7 +436,7 @@ function switchChannel() {
 }
 
 // ---------------------------------------------------------------------------
-// UI Rendering & Calibration
+// UI Rendering, Repeat & Calibration
 // ---------------------------------------------------------------------------
 function renderRepeatUI() {
   const isOne = state.repeatMode === "one";
@@ -674,26 +481,71 @@ function renderRadioUI() {
       : "0 / 0";
   }
   if (track) {
-    const t = trackType(track);
     el.trackTitle.textContent = track.title;
-    el.sourceBadge.dataset.source = t;
-    el.sourceBadge.textContent = t === "offline" ? "✈️ OFFLINE" : "YT";
   } else {
-    el.trackTitle.textContent = "Chưa có bài trong kênh này";
-    el.sourceBadge.dataset.source = "offline";
-    el.sourceBadge.textContent = "TRỐNG";
+    el.trackTitle.textContent = "Chưa có file MP3 trong kênh";
   }
   updatePlayButtonUI();
   renderRepeatUI();
 }
 
-function applyDisplayAndCalibration() {
-  const isMini = state.displayMode === "mini-video";
-  document.body.classList.toggle("mini-video-mode", isMini);
-  el.miniVideoShield.hidden = !isMini;
+function applyCalibration() {
   el.calOverlay.hidden = !state.calGrid;
   document.documentElement.style.setProperty("--offset-x", `${state.offsetX}%`);
   document.documentElement.style.setProperty("--offset-y", `${state.offsetY}%`);
+}
+
+// ---------------------------------------------------------------------------
+// Live Digital Clock & Battery % Monitor
+// ---------------------------------------------------------------------------
+function updateClock() {
+  if (!el.radioClock) return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+  el.radioClock.textContent = `${hh}:${mm}`;
+}
+
+function renderBatteryBadge(pct, charging = false, isEstimate = false) {
+  if (!el.batteryBadge) return;
+  const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+  const icon = charging ? "⚡" : clamped <= 20 ? "🪫" : "🔋";
+  el.batteryBadge.textContent = `${icon} ${isEstimate ? "~" : ""}${clamped}%`;
+  el.batteryBadge.dataset.charging = String(charging);
+  el.batteryBadge.dataset.level = clamped <= 20 ? "low" : clamped <= 35 ? "mid" : "high";
+  el.batteryBadge.title = isEstimate
+    ? "Pin ước tính (Safari iOS chặn đọc % pin thật — bấm 'Đã sạc đầy 100%' trong Cài đặt sau khi sạc)"
+    : `Pin hiện tại: ${clamped}%`;
+}
+
+function initBatteryMonitor() {
+  if (navigator.getBattery) {
+    navigator
+      .getBattery()
+      .then((bat) => {
+        hasRealBatteryAPI = true;
+        const sync = () => renderBatteryBadge(bat.level * 100, bat.charging, false);
+        sync();
+        bat.addEventListener("levelchange", sync);
+        bat.addEventListener("chargingchange", sync);
+      })
+      .catch(() => startFallbackBatteryEstimator());
+  } else {
+    startFallbackBatteryEstimator();
+  }
+}
+
+function startFallbackBatteryEstimator() {
+  // Estimate drain for iPhone SE (~8% / hour while playing MP3, ~1.2% / hour standby)
+  renderBatteryBadge(state.batteryPctEst ?? 100, false, true);
+  setInterval(() => {
+    if (hasRealBatteryAPI) return;
+    const drainPerMin = isPlaying ? 8 / 60 : 1.2 / 60;
+    state.batteryPctEst = Math.max(1, (state.batteryPctEst ?? 100) - drainPerMin);
+    state.batteryLastTick = Date.now();
+    saveState();
+    renderBatteryBadge(state.batteryPctEst, false, true);
+  }, 60000);
 }
 
 // ---------------------------------------------------------------------------
@@ -723,7 +575,7 @@ function updateSleepBadge() {
   if (remMs <= 0) {
     setSleepTimer(0);
     el.selectSleepTimer.value = "0";
-    stopAllEngines();
+    stopPlayback();
     updatePlayButtonUI();
     el.trackSubtitle.textContent = "Đã hết giờ nghe đài — Bé nghỉ ngơi nhé! 🌙";
     return;
@@ -835,9 +687,11 @@ document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
 });
 
 // ---------------------------------------------------------------------------
-// Parent Dashboard Logic
+// Parent Dashboard Logic (Pure Offline MP3)
 // ---------------------------------------------------------------------------
 function openParentDashboard() {
+  el.vkPanel.hidden = true;
+  el.newChannelBox.hidden = true;
   syncAdminControls();
   el.parentDialog.showModal();
 }
@@ -846,14 +700,14 @@ document.querySelector(".parent-tabs").addEventListener("click", (e) => {
   const tab = e.target.closest(".tab-btn");
   if (!tab) return;
   const name = tab.dataset.tab;
-  if (el.vkPanel) el.vkPanel.hidden = true;
+  el.vkPanel.hidden = true;
   document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === tab));
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.dataset.panel === name));
 });
 
 async function refreshOfflineStorageInfo() {
   const stats = await getOfflineStats();
-  el.offlineStorageInfo.textContent = `${stats.count} bài offline (${stats.mb} MB)`;
+  el.offlineStorageInfo.textContent = `${stats.count} bài (${stats.mb} MB)`;
 }
 
 function syncAdminControls() {
@@ -868,7 +722,6 @@ function syncAdminControls() {
   renderAdminTrackList();
   refreshOfflineStorageInfo();
 
-  el.selectDisplayMode.value = state.displayMode;
   el.selectRepeatMode.value = state.repeatMode || "all";
   el.toggleClickSfx.checked = state.clickSfx;
   el.toggleCalGrid.checked = state.calGrid;
@@ -885,7 +738,7 @@ function renderAdminTrackList() {
   if (!ch || !ch.tracks.length) {
     const empty = document.createElement("li");
     empty.className = "admin-track-item";
-    empty.textContent = "Chưa có bài học nào trong kênh này. Hãy chọn file MP3/M4A Offline hoặc dán link YouTube!";
+    empty.textContent = "Kênh này chưa có file MP3 nào. Bấm nút xanh '📂 Chọn file MP3' ở trên để nạp bài học!";
     el.adminTrackList.appendChild(empty);
     return;
   }
@@ -898,13 +751,10 @@ function renderAdminTrackList() {
     info.className = "admin-track-info";
     const titleEl = document.createElement("div");
     titleEl.className = "admin-track-title";
-    const badge = trackType(tr) === "offline" ? "✈️ [Offline] " : "▶ [YT] ";
-    titleEl.textContent = `${tIdx + 1}. ${badge}${tr.title}`;
+    titleEl.textContent = `${tIdx + 1}. 🎵 ${tr.title}`;
     const idEl = document.createElement("div");
     idEl.className = "admin-track-id";
-    idEl.textContent = trackType(tr) === "offline"
-      ? `Lưu trong máy (${tr.sizeMb || "?"} MB)`
-      : `YouTube ID: ${tr.id}`;
+    idEl.textContent = `MP3 Offline • ${tr.sizeMb || "?"} MB`;
     info.append(titleEl, idEl);
 
     const actions = document.createElement("div");
@@ -928,9 +778,7 @@ function renderAdminTrackList() {
     delBtn.textContent = "Xóa";
     delBtn.addEventListener("click", async () => {
       const removed = ch.tracks.splice(tIdx, 1)[0];
-      if (removed && trackType(removed) === "offline") {
-        await deleteOfflineAudio(removed.id);
-      }
+      if (removed) await deleteOfflineAudio(removed.id);
       if (state.channelIndex === chIdx && state.trackIndex >= ch.tracks.length) {
         state.trackIndex = 0;
       }
@@ -946,83 +794,55 @@ function renderAdminTrackList() {
   });
 }
 
-// Multi-file Offline Audio Import (MP3 / M4A / WAV / AAC)
+// Multi-file MP3 Offline Import ONLY
 el.inputOfflineFiles.addEventListener("change", async (e) => {
   const files = Array.from(e.target.files || []);
   if (!files.length) return;
   const chIdx = Number(el.adminChannelSelect.value) || 0;
-  el.offlineImportStatus.textContent = `Đang lưu ${files.length} file vào bộ nhớ Offline...`;
+  el.offlineImportStatus.textContent = `Đang nạp ${files.length} file MP3 vào bộ nhớ Offline...`;
 
   let added = 0;
+  let skipped = 0;
   for (const file of files) {
+    const isMp3 =
+      file.name.toLowerCase().endsWith(".mp3") ||
+      file.type === "audio/mpeg" ||
+      file.type === "audio/mp3";
+    if (!isMp3) {
+      skipped += 1;
+      continue;
+    }
     try {
-      const id = `off_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      const cleanTitle = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
+      const id = `mp3_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const cleanTitle = file.name.replace(/\.mp3$/i, "").replace(/[_-]+/g, " ").trim();
       await saveOfflineAudio(id, file, file.size);
-      state.channels[chIdx].tracks.unshift({
+      state.channels[chIdx].tracks.push({
         type: "offline",
         id,
-        title: cleanTitle || "Bài học Offline",
+        title: cleanTitle || "Bài học MP3",
         sizeMb: (file.size / (1024 * 1024)).toFixed(1),
       });
       added += 1;
     } catch {
-      // Skip unreadable file
+      skipped += 1;
     }
   }
 
   saveState();
   el.inputOfflineFiles.value = "";
-  el.offlineImportStatus.textContent = `Đã thêm ${added} bài Offline thành công! Bật Chế độ máy bay vẫn phát mượt.`;
+  if (skipped > 0) {
+    el.offlineImportStatus.textContent = `Đã nạp ${added} file MP3 (bỏ qua ${skipped} file không phải .mp3).`;
+  } else {
+    el.offlineImportStatus.textContent = `Đã nạp thành công ${added} file MP3! Chạy 100% không cần mạng.`;
+  }
   renderAdminTrackList();
   refreshOfflineStorageInfo();
   renderRadioUI();
 });
 
-function extractYouTubeId(input) {
-  const s = input.trim();
-  if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
-  try {
-    const url = new URL(s.startsWith("http") ? s : `https://${s}`);
-    if (url.hostname.includes("youtu.be")) {
-      const id = url.pathname.replace("/", "").slice(0, 11);
-      if (/^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
-    }
-    const v = url.searchParams.get("v");
-    if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
-    const parts = url.pathname.split("/").filter(Boolean);
-    const markerIdx = parts.findIndex((p) => p === "embed" || p === "shorts" || p === "live");
-    if (markerIdx >= 0 && parts[markerIdx + 1]) {
-      const id = parts[markerIdx + 1].slice(0, 11);
-      if (/^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
-    }
-  } catch {
-    // Fallback regex
-  }
-  const m = s.match(/(?:v=|\/)([a-zA-Z0-9_-]{11})/);
-  return m ? m[1] : null;
-}
-
 el.adminChannelSelect.addEventListener("change", renderAdminTrackList);
 
-el.addVideoForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const id = extractYouTubeId(el.inputYtUrl.value);
-  const title = el.inputYtTitle.value.trim();
-  if (!id) {
-    alert("Không nhận diện được link YouTube. Vui lòng dán link dạng https://youtu.be/... hoặc https://www.youtube.com/watch?v=...");
-    return;
-  }
-  const chIdx = Number(el.adminChannelSelect.value) || 0;
-  state.channels[chIdx].tracks.push({ type: "youtube", id, title: title || `Video ${id}` });
-  saveState();
-  el.inputYtUrl.value = "";
-  el.inputYtTitle.value = "";
-  renderAdminTrackList();
-  renderRadioUI();
-});
-
-// Inline Channel Creator (no browser prompt — works inside 3D shell!)
+// Inline Channel Creator (Mounts Built-in Virtual Keyboard directly below input!)
 let selectedChannelIcon = "⭐";
 
 el.channelIconPicker.addEventListener("click", (e) => {
@@ -1041,6 +861,25 @@ el.btnAddChannel.addEventListener("click", () => {
   el.inputChannelName.focus();
 });
 
+el.btnDelChannel.addEventListener("click", async () => {
+  if (state.channels.length <= 1) {
+    alert("Cần giữ lại ít nhất 1 kênh học tập!");
+    return;
+  }
+  const chIdx = Number(el.adminChannelSelect.value) || 0;
+  const ch = state.channels[chIdx];
+  if (!confirm(`Xóa kênh "${ch.name}" và ${ch.tracks.length} file MP3 bên trong?`)) return;
+  for (const tr of ch.tracks) {
+    await deleteOfflineAudio(tr.id);
+  }
+  state.channels.splice(chIdx, 1);
+  if (state.channelIndex >= state.channels.length) state.channelIndex = 0;
+  state.trackIndex = 0;
+  saveState();
+  syncAdminControls();
+  renderRadioUI();
+});
+
 el.btnCancelChannel.addEventListener("click", () => {
   el.newChannelBox.hidden = true;
   el.vkPanel.hidden = true;
@@ -1049,7 +888,7 @@ el.btnCancelChannel.addEventListener("click", () => {
 el.btnSaveChannel.addEventListener("click", () => {
   const name = el.inputChannelName.value.trim();
   if (!name) {
-    el.inputChannelName.placeholder = "⚠️ Hãy gõ tên kênh trước nhé!";
+    el.inputChannelName.placeholder = "⚠️ Hãy gõ tên kênh bằng bàn phím bên dưới!";
     attachVirtualKeyboard(el.inputChannelName, "Tên kênh mới");
     return;
   }
@@ -1070,7 +909,7 @@ el.btnSaveChannel.addEventListener("click", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Built-in On-Screen Virtual Keyboard (works without iOS native keyboard!)
+// Built-in On-Screen Virtual Keyboard (ALWAYS mounts directly below input!)
 // ---------------------------------------------------------------------------
 let vkTarget = null;
 let vkCaps = true;
@@ -1080,8 +919,7 @@ const VK_ROWS = [
   ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "⌫"],
   ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
   ["A", "S", "D", "F", "G", "H", "J", "K", "L", "-"],
-  ["⇧", "Z", "X", "C", "V", "B", "N", "M", ".", "_"],
-  ["/", ":", "?", "=", "Cách"],
+  ["⇧", "Z", "X", "C", "V", "B", "N", "M", "Cách"],
 ];
 
 const VK_VI_CHARS = [
@@ -1135,10 +973,9 @@ function attachVirtualKeyboard(inputEl, label) {
   vkTarget = inputEl;
   el.vkTargetLabel.textContent = `⌨️ Đang nhập: ${label}`;
 
-  // Place the virtual keyboard immediately below the active input's container!
+  // Mount the built-in keyboard DIRECTLY below the active input row!
   const anchor =
     inputEl.closest(".new-channel-row") ||
-    inputEl.closest(".add-video-form") ||
     inputEl.closest(".setting-row") ||
     inputEl;
   if (anchor && anchor.parentNode) {
@@ -1147,7 +984,9 @@ function attachVirtualKeyboard(inputEl, label) {
 
   el.vkPanel.hidden = false;
   renderVirtualKeyboard();
-  el.vkPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  requestAnimationFrame(() => {
+    anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 }
 
 function handleVkInsert(rawKey) {
@@ -1172,7 +1011,7 @@ function handleVkInsert(rawKey) {
   vkTarget.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-el.vkPanel.addEventListener("click", async (e) => {
+el.vkPanel.addEventListener("click", (e) => {
   const keyBtn = e.target.closest(".vk-key");
   if (keyBtn) {
     handleVkInsert(keyBtn.dataset.key);
@@ -1189,21 +1028,12 @@ el.vkPanel.addEventListener("click", async (e) => {
     vkViVisible = !vkViVisible;
     actBtn.classList.toggle("active", vkViVisible);
     el.vkViRow.hidden = !vkViVisible;
-  } else if (act === "paste" && vkTarget) {
-    try {
-      const txt = await navigator.clipboard.readText();
-      if (txt) vkTarget.value += txt.trim();
-    } catch {
-      alert("Trình duyệt chưa cấp quyền Dán tự động. Bạn có thể gõ trực tiếp bằng phím ảo bên dưới.");
-    }
   }
 });
 
-// Auto-open built-in virtual keyboard when tapping any input in Parent Settings
+// Auto-mount built-in virtual keyboard immediately under any tapped input
 [
   [el.inputChannelName, "Tên kênh mới"],
-  [el.inputYtUrl, "Link / ID YouTube"],
-  [el.inputYtTitle, "Tên bài học"],
   [el.inputNewPin, "Mã PIN mới (4 số)"],
 ].forEach(([inp, lbl]) => {
   if (!inp) return;
@@ -1211,12 +1041,7 @@ el.vkPanel.addEventListener("click", async (e) => {
   inp.addEventListener("click", () => attachVirtualKeyboard(inp, lbl));
 });
 
-el.selectDisplayMode.addEventListener("change", () => {
-  state.displayMode = el.selectDisplayMode.value;
-  saveState();
-  applyDisplayAndCalibration();
-});
-
+// Settings Controls
 el.selectRepeatMode.addEventListener("change", () => {
   state.repeatMode = el.selectRepeatMode.value;
   saveState();
@@ -1227,6 +1052,17 @@ el.selectSleepTimer.addEventListener("change", () => {
   setSleepTimer(Number(el.selectSleepTimer.value) || 0);
 });
 
+el.btnBatteryFull.addEventListener("click", () => {
+  state.batteryPctEst = 100;
+  state.batteryLastTick = Date.now();
+  saveState();
+  if (!hasRealBatteryAPI) {
+    renderBatteryBadge(100, false, true);
+  }
+  playClickSfx(780, 0.08);
+  alert("Đã đặt lại mốc pin ước tính về 100%!");
+});
+
 el.toggleClickSfx.addEventListener("change", () => {
   state.clickSfx = el.toggleClickSfx.checked;
   saveState();
@@ -1235,21 +1071,21 @@ el.toggleClickSfx.addEventListener("change", () => {
 el.toggleCalGrid.addEventListener("change", () => {
   state.calGrid = el.toggleCalGrid.checked;
   saveState();
-  applyDisplayAndCalibration();
+  applyCalibration();
 });
 
 el.rangeOffsetX.addEventListener("input", () => {
   state.offsetX = Number(el.rangeOffsetX.value);
   el.valOffsetX.textContent = `${state.offsetX}%`;
   saveState();
-  applyDisplayAndCalibration();
+  applyCalibration();
 });
 
 el.rangeOffsetY.addEventListener("input", () => {
   state.offsetY = Number(el.rangeOffsetY.value);
   el.valOffsetY.textContent = `${state.offsetY}%`;
   saveState();
-  applyDisplayAndCalibration();
+  applyCalibration();
 });
 
 el.btnSavePin.addEventListener("click", () => {
@@ -1261,14 +1097,17 @@ el.btnSavePin.addEventListener("click", () => {
   state.pin = np;
   saveState();
   el.inputNewPin.value = "";
+  el.vkPanel.hidden = true;
   alert("Đã lưu mã PIN Phụ huynh mới!");
 });
 
-el.btnResetDefaults.addEventListener("click", () => {
-  if (!confirm("Khôi phục lại toàn bộ kênh mặc định và cài đặt ban đầu?")) return;
+el.btnResetDefaults.addEventListener("click", async () => {
+  if (!confirm("Xóa sạch toàn bộ file MP3 Offline và đặt lại kênh mặc định?")) return;
+  stopPlayback();
+  await clearAllOfflineAudio();
   state = structuredClone(DEFAULT_DATA);
   saveState();
-  applyDisplayAndCalibration();
+  applyCalibration();
   syncAdminControls();
   renderRadioUI();
 });
@@ -1285,21 +1124,10 @@ if ("serviceWorker" in navigator) {
 }
 
 // ---------------------------------------------------------------------------
-// Live Retro Digital Clock (24h HH:MM, 100% Offline)
-// ---------------------------------------------------------------------------
-function updateClock() {
-  if (!el.radioClock) return;
-  const now = new Date();
-  const hh = String(now.getHours()).padStart(2, "0");
-  const mm = String(now.getMinutes()).padStart(2, "0");
-  el.radioClock.textContent = `${hh}:${mm}`;
-}
-
-// ---------------------------------------------------------------------------
 // Init
 // ---------------------------------------------------------------------------
 updateClock();
 setInterval(updateClock, 1000);
-applyDisplayAndCalibration();
+initBatteryMonitor();
+applyCalibration();
 renderRadioUI();
-loadYouTubeAPI();

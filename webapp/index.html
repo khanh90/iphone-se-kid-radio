@@ -6,8 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Đài Của Bé">
-  <meta name="theme-color" content="#111317">
-  <title>Đài Học Tập Của Bé — iPhone SE Radio</title>
+  <meta name="theme-color" content="#1e1830">
+  <title>Đài Học Tập Offline Của Bé — iPhone SE Radio</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
@@ -46,40 +46,31 @@
       <!-- ================================================================ -->
       <!-- EXACT 4.7" iPhone SE ACTIVE SCREEN SURFACE (104.0 mm x 58.5 mm)  -->
       <!-- ================================================================ -->
-      <section id="screen-surface" class="screen-surface" aria-label="Giao diện đài học tập">
+      <section id="screen-surface" class="screen-surface" aria-label="Giao diện đài học tập offline">
         <!-- Calibration Grid Overlay (Parent toggleable) -->
         <div id="calibration-overlay" class="calibration-overlay" hidden aria-hidden="true">
           <span class="cal-tag">KHUNG CĂN CHỈNH 3D (104 × 58.5 mm)</span>
         </div>
 
-        <!-- Hidden / Background YouTube IFrame Player Container -->
-        <div id="yt-stage" class="yt-stage" aria-hidden="true">
-          <div id="yt-player"></div>
-        </div>
-
-        <!-- Native Offline Audio Engine (100% Airplane Mode / No Wi-Fi) -->
+        <!-- 100% Native Offline Audio Engine (MP3 / M4A / WAV) -->
         <audio id="offline-audio" playsinline preload="metadata"></audio>
 
         <!-- 1. TOP DISPLAY WINDOW (X: 3.846%..96.154%, Y: 6.410%..55.128%) -->
         <div id="radio-display" class="radio-display" role="region" aria-live="polite" aria-label="Màn hình hiển thị đài">
-          <!-- Optional Mini Video Window Layer (only shown when Parent enables Mini Video Mode) -->
-          <div id="mini-video-shield" class="mini-video-shield" hidden></div>
-
-          <!-- Pure Retro Radio VFD/OLED Faceplate -->
           <div id="radio-vfd" class="radio-vfd">
             <div class="vfd-top-row">
               <div class="channel-pill">
-                <span id="channel-icon" class="channel-icon">🇬🇧</span>
+                <span id="channel-icon" class="channel-icon">🇻🇳</span>
                 <span id="channel-freq" class="channel-freq">FM 88.5</span>
-                <span id="channel-name" class="channel-name">TIẾNG ANH BÉ YÊU</span>
+                <span id="channel-name" class="channel-name">TẬP ĐÁNH VẦN</span>
               </div>
               <div class="status-cluster">
                 <span id="radio-clock" class="radio-clock" aria-label="Đồng hồ hiện tại">00:00</span>
+                <span id="battery-badge" class="battery-badge" aria-label="Mức pin">🔋 100%</span>
                 <button id="btn-repeat" class="repeat-pill" type="button" aria-pressed="false" aria-label="Lặp lại 1 bài">🔁 LẶP</button>
-                <span id="source-badge" class="source-badge" data-source="youtube">YT</span>
                 <span id="sleep-badge" class="sleep-badge" hidden>⏱ 30p</span>
                 <span id="state-dot" class="state-dot" data-state="paused"></span>
-                <span id="track-counter" class="track-counter">1 / 3</span>
+                <span id="track-counter" class="track-counter">0 / 0</span>
               </div>
             </div>
 
@@ -90,8 +81,8 @@
                 <span></span><span></span><span></span><span></span>
               </div>
               <div class="track-meta">
-                <div id="track-title" class="track-title">Nhấn nút ▶ để bắt đầu nghe đài!</div>
-                <div id="track-subtitle" class="track-subtitle">Chế độ Đài Học Tập • An toàn cho bé</div>
+                <div id="track-title" class="track-title">Chưa có bài MP3 trong kênh</div>
+                <div id="track-subtitle" class="track-subtitle">Giữ nút KÊNH 2.5 giây để Phụ huynh nạp file MP3</div>
               </div>
             </div>
 
@@ -122,7 +113,7 @@
           <span class="btn-label">TIẾP</span>
         </button>
 
-        <button id="btn-channel" class="touch-btn btn-channel" type="button" aria-label="Đổi kênh (Giữ 3 giây cho Phụ huynh)">
+        <button id="btn-channel" class="touch-btn btn-channel" type="button" aria-label="Đổi kênh (Giữ 2.5 giây cho Phụ huynh)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6H8.3l8.26-3.34L15.88 1 3.24 6.15C2.51 6.43 2 7.17 2 8v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-1 14H5v-8h14v8zm-2-5h-3v2h3v-2zm-7 1a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>
           <span class="btn-label">KÊNH</span>
           <span id="hold-ring" class="hold-ring" aria-hidden="true"></span>
@@ -140,7 +131,7 @@
 
     <!-- Desktop Helper Bar (hidden on iPhone SE) -->
     <footer class="desktop-helper">
-      <span>📻 Mô phỏng vỏ in 3D iPhone SE (157 × 80 mm) — Trên iPhone SE sẽ tự động phóng toàn màn hình khớp từng milimet.</span>
+      <span>✈️ Chế độ Đài Học Tập 100% Offline (chỉ nạp MP3) — Không cần Internet, không quảng cáo.</span>
       <button id="desktop-parent-btn" class="helper-btn" type="button">⚙️ Cài đặt Phụ huynh (PIN: 1234)</button>
     </footer>
   </main>
@@ -177,30 +168,31 @@
   </dialog>
 
   <!-- ================================================================ -->
-  <!-- PARENT DASHBOARD DIALOG                                          -->
+  <!-- PARENT DASHBOARD DIALOG (100% OFFLINE MP3 MANAGER)               -->
   <!-- ================================================================ -->
   <dialog id="parent-dialog" class="modal-dialog parent-dialog">
     <div class="modal-card parent-card">
       <div class="modal-header">
-        <h3>⚙️ Cài đặt Đài Học Tập (Phụ huynh)</h3>
+        <h3>⚙️ Cài đặt Đài Offline (Phụ huynh)</h3>
         <button type="button" class="icon-close" data-close-dialog="parent-dialog" aria-label="Đóng">✕</button>
       </div>
 
       <div class="parent-tabs" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="playlist" role="tab">🎵 Kênh & Video YouTube</button>
+        <button type="button" class="tab-btn active" data-tab="playlist" role="tab">🎵 Kênh & File MP3</button>
         <button type="button" class="tab-btn" data-tab="mode" role="tab">📻 Chế độ Đài & Hẹn giờ</button>
-        <button type="button" class="tab-btn" data-tab="calibrate" role="tab">📐 Căn chỉnh 3D & Bảo mật</button>
+        <button type="button" class="tab-btn" data-tab="calibrate" role="tab">📐 Căn chỉnh 3D & PIN</button>
       </div>
 
-      <!-- TAB 1: CHANNELS & YOUTUBE / OFFLINE AUDIO -->
+      <!-- TAB 1: CHANNELS & OFFLINE MP3 LIBRARY -->
       <div class="tab-panel active" data-panel="playlist">
         <div class="channel-selector-row">
-          <label for="admin-channel-select">Chọn kênh để chỉnh sửa:</label>
+          <label for="admin-channel-select">Kênh đang chọn:</label>
           <select id="admin-channel-select"></select>
           <button type="button" id="btn-add-channel" class="btn-secondary">+ Thêm kênh</button>
+          <button type="button" id="btn-del-channel" class="btn-mini del" title="Xóa kênh đang chọn">🗑 Xóa kênh</button>
         </div>
 
-        <!-- Inline Channel Creator (replaces browser prompt, uses built-in virtual keyboard) -->
+        <!-- Inline Channel Creator (Virtual keyboard mounts right underneath .new-channel-row!) -->
         <div id="new-channel-box" class="new-channel-box" hidden>
           <div class="new-channel-title">✨ Tạo kênh học mới</div>
           <div id="channel-icon-picker" class="icon-picker" role="group" aria-label="Chọn biểu tượng kênh">
@@ -216,46 +208,30 @@
             <button type="button" class="icon-opt" data-icon="🔢">🔢</button>
           </div>
           <div class="new-channel-row">
-            <input type="text" id="input-channel-name" inputmode="none" placeholder="Nhập tên kênh bằng bàn phím bên dưới...">
+            <input type="text" id="input-channel-name" inputmode="none" placeholder="Chạm để nhập tên kênh bằng phím ảo...">
             <button type="button" id="btn-save-channel" class="btn-primary">✓ Lưu kênh</button>
             <button type="button" id="btn-cancel-channel" class="btn-secondary">Hủy</button>
           </div>
         </div>
 
+        <!-- MP3 Offline Importer -->
         <div class="offline-import-box">
           <div class="offline-import-header">
-            <strong>✈️ Thêm nhạc / truyện Offline (MP3, M4A, WAV — Chạy không cần mạng!)</strong>
-            <span id="offline-storage-info" class="offline-storage-info">0 bài offline</span>
+            <strong>✈️ Nạp file MP3 Offline vào kênh</strong>
+            <span id="offline-storage-info" class="offline-storage-info">0 bài (0.0 MB)</span>
           </div>
           <div class="offline-import-controls">
-            <label class="btn-offline-pick" for="input-offline-files">📂 Chọn nhiều file từ máy / iPhone</label>
-            <input type="file" id="input-offline-files" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" multiple hidden>
-            <span id="offline-import-status" class="offline-import-status">Lưu trực tiếp trong bộ nhớ máy, bật Chế độ máy bay vẫn nghe bình thường.</span>
+            <label class="btn-offline-pick" for="input-offline-files">📂 Chọn file MP3 từ máy / iPhone</label>
+            <input type="file" id="input-offline-files" accept=".mp3,audio/mpeg" multiple hidden>
+            <span id="offline-import-status" class="offline-import-status">Chỉ nhận file .mp3 — Lưu vĩnh viễn trong bộ nhớ máy, chạy 100% không cần mạng.</span>
           </div>
         </div>
-
-        <form id="add-video-form" class="add-video-form">
-          <input type="text" id="input-yt-url" inputmode="none" placeholder="Hoặc dán link YouTube (Online): https://youtu.be/..." required>
-          <input type="text" id="input-yt-title" inputmode="none" placeholder="Tên bài hiển thị cho bé (VD: ABC Phonics Song)" required>
-          <button type="submit" class="btn-primary">+ Thêm YouTube</button>
-        </form>
 
         <ul id="admin-track-list" class="admin-track-list"></ul>
       </div>
 
-      <!-- TAB 2: DISPLAY MODE & SLEEP TIMER -->
+      <!-- TAB 2: REPEAT & SLEEP TIMER -->
       <div class="tab-panel" data-panel="mode">
-        <div class="setting-row">
-          <div>
-            <strong>Chế độ hiển thị màn hình</strong>
-            <p class="setting-desc">Mặc định "Chỉ hiện Đài Radio" để bảo vệ mắt bé, chỉ nghe tiếng YouTube.</p>
-          </div>
-          <select id="select-display-mode">
-            <option value="radio">📻 Chỉ hiện Đài Radio (Khuyên dùng)</option>
-            <option value="mini-video">📺 Hiện khung Video nhỏ trong cửa sổ</option>
-          </select>
-        </div>
-
         <div class="setting-row">
           <div>
             <strong>Chế độ lặp lại bài học</strong>
@@ -270,7 +246,7 @@
         <div class="setting-row">
           <div>
             <strong>Hẹn giờ tự động tắt đài</strong>
-            <p class="setting-desc">Tự động tạm dừng nhạc sau thời gian chọn để bé đi ngủ / nghỉ mắt.</p>
+            <p class="setting-desc">Tự động tạm dừng nhạc sau thời gian chọn để bé đi ngủ / nghỉ tai.</p>
           </div>
           <select id="select-sleep-timer">
             <option value="0">Tắt hẹn giờ</option>
@@ -279,6 +255,14 @@
             <option value="45">45 phút</option>
             <option value="60">60 phút</option>
           </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Pin ước tính (cho Safari iOS)</strong>
+            <p class="setting-desc">Safari iOS chặn web đọc % pin thật. Sau khi sạc đầy iPhone SE, bấm nút bên để đặt lại mốc 100% (~12 giờ nghe MP3 Offline).</p>
+          </div>
+          <button type="button" id="btn-battery-full" class="btn-primary">⚡ Đã sạc đầy 100%</button>
         </div>
 
         <div class="setting-row">
@@ -314,7 +298,7 @@
         <div class="setting-row">
           <div>
             <strong>Đổi mã PIN Phụ huynh (4 số)</strong>
-            <p class="setting-desc">Mặc định là 1234. Nhớ ghi lại để mở cài đặt khi cần.</p>
+            <p class="setting-desc">Mặc định là 1234. Chạm vào ô bên phải để nhập bằng bàn phím ảo.</p>
           </div>
           <div class="pin-change-row">
             <input type="password" id="input-new-pin" maxlength="4" inputmode="none" pattern="[0-9]{4}" placeholder="4 số mới">
@@ -324,20 +308,19 @@
 
         <div class="setting-row">
           <div>
-            <strong>Khôi phục danh sách mặc định</strong>
-            <p class="setting-desc">Đưa các kênh học tập về trạng thái ban đầu.</p>
+            <strong>Xóa toàn bộ bài MP3 & đặt lại mặc định</strong>
+            <p class="setting-desc">Xóa sạch kho MP3 Offline trong bộ nhớ máy và đưa kênh về ban đầu.</p>
           </div>
-          <button type="button" id="btn-reset-defaults" class="btn-danger">Khôi phục</button>
+          <button type="button" id="btn-reset-defaults" class="btn-danger">Đặt lại</button>
         </div>
       </div>
 
-      <!-- BUILT-IN ON-SCREEN VIRTUAL KEYBOARD (No iOS native keyboard needed!) -->
+      <!-- BUILT-IN ON-SCREEN VIRTUAL KEYBOARD (Dynamically mounted directly below active input!) -->
       <section id="vk-panel" class="vk-panel" hidden aria-label="Bàn phím ảo tích hợp">
         <div class="vk-header">
           <span id="vk-target-label" class="vk-target-label">⌨️ Đang nhập...</span>
           <div class="vk-header-actions">
             <button type="button" class="vk-mini-btn" data-vk="vi-toggle">🇻🇳 Dấu TV</button>
-            <button type="button" class="vk-mini-btn" data-vk="paste">📋 Dán</button>
             <button type="button" class="vk-mini-btn" data-vk="clear">Xóa hết</button>
             <button type="button" class="vk-mini-btn vk-done" data-vk="hide">✓ Ẩn</button>
           </div>
