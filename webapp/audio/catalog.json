@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "totalTracks": 131,
-  "totalBytes": 297134999,
-  "totalMb": 283.4,
+  "totalTracks": 134,
+  "totalBytes": 308559899,
+  "totalMb": 294.3,
   "channels": [
     {
       "id": "tho-mam-non",
@@ -958,6 +958,35 @@
           "url": "audio/english-song/019.mp3",
           "sizeBytes": 2779854,
           "sizeMb": "2.7"
+        }
+      ]
+    },
+    {
+      "id": "quy-tac-dan-be",
+      "icon": "🌟",
+      "freq": "FM 105.5",
+      "name": "Quy Tắc Dặn Bé",
+      "tracks": [
+        {
+          "id": "srv_quy-tac-dan-be_001",
+          "title": "15 quy tac ban be",
+          "url": "audio/quy-tac-dan-be/001.mp3",
+          "sizeBytes": 3906092,
+          "sizeMb": "3.7"
+        },
+        {
+          "id": "srv_quy-tac-dan-be_002",
+          "title": "15 quy tac tren lop",
+          "url": "audio/quy-tac-dan-be/002.mp3",
+          "sizeBytes": 3342188,
+          "sizeMb": "3.2"
+        },
+        {
+          "id": "srv_quy-tac-dan-be_003",
+          "title": "15 Quy tac",
+          "url": "audio/quy-tac-dan-be/003.mp3",
+          "sizeBytes": 4176620,
+          "sizeMb": "4.0"
         }
       ]
     }

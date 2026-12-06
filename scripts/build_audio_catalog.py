@@ -21,6 +21,7 @@ CHANNEL_SPECS = [
     ("XuanMai.zip",                "nhac-xuan-mai",      "🎵", "FM 95.0", "Nhạc Xuân Mai"),
     ("LittleFingerSong.zip",       "little-finger-song", "🖐️", "FM 98.5", "Little Finger Song"),
     ("English Song.zip",           "english-song",       "🇬🇧", "FM 102.0","English Song"),
+    ("QuyTacDanBe",                "quy-tac-dan-be",     "🌟", "FM 105.5","Quy Tắc Dặn Bé"),
 ]
 
 
@@ -36,13 +37,14 @@ def fix_zip_filename(info: zipfile.ZipInfo) -> str:
     return unicodedata.normalize("NFC", name)
 
 
-def clean_title(filename: str) -> str:
+def clean_title(filename: str, strip_leading_num: bool = True) -> str:
     base = os.path.splitext(os.path.basename(filename))[0]
     # Remove trailing random upload suffixes like _gs8s, _4hed5, _(new)
     base = re.sub(r"_[a-z0-9]{4,6}$", "", base, flags=re.IGNORECASE)
     base = re.sub(r"_\(new\)$", "", base, flags=re.IGNORECASE)
     # Remove leading track numbering like "01. ", "3.11", "8 "
-    base = re.sub(r"^\d+(?:\.\d+)?[\.\-\s_]+", "", base)
+    if strip_leading_num:
+        base = re.sub(r"^\d+(?:\.\d+)?[\.\-\s_]+", "", base)
     # Fix common underscores used as apostrophes ("I_m" -> "I'm", "You_re" -> "You're")
     base = re.sub(r"\b([A-Za-z]+)_([a-z]{1,2})\b", r"\1'\2", base)
     base = base.replace("_", " ").strip()
@@ -63,41 +65,34 @@ def main():
     total_tracks = 0
     total_bytes = 0
 
-    for zip_name, ch_id, icon, freq, ch_title in CHANNEL_SPECS:
-        zip_path = os.path.join(SRC_DIR, zip_name)
-        if not os.path.exists(zip_path):
-            print(f"WARNING: Missing {zip_path}, skipping.")
+    for src_name, ch_id, icon, freq, ch_title in CHANNEL_SPECS:
+        src_path = os.path.join(SRC_DIR, src_name)
+        if not os.path.exists(src_path):
+            print(f"WARNING: Missing {src_path}, skipping.")
             continue
 
         ch_dir = os.path.join(AUDIO_DIR, ch_id)
         os.makedirs(ch_dir, exist_ok=True)
 
-        entries = []
-        with zipfile.ZipFile(zip_path, "r") as zf:
-            for info in zf.infolist():
-                if info.is_dir():
-                    continue
-                fixed_name = fix_zip_filename(info)
-                base = os.path.basename(fixed_name)
-                if "__MACOSX" in fixed_name or base.startswith("."):
-                    continue
-                if not base.lower().endswith(".mp3"):
-                    continue
-                entries.append((fixed_name, info))
+        tracks_out = []
+        if os.path.isdir(src_path):
+            mp3_files = [
+                unicodedata.normalize("NFC", f)
+                for f in os.listdir(src_path)
+                if not f.startswith(".") and f.lower().endswith(".mp3")
+                and os.path.isfile(os.path.join(src_path, f))
+            ]
+            mp3_files.sort(key=natural_sort_key)
 
-            entries.sort(key=lambda pair: natural_sort_key(os.path.basename(pair[0])))
-
-            tracks_out = []
-            for idx, (fixed_name, info) in enumerate(entries, start=1):
+            for idx, fname in enumerate(mp3_files, start=1):
                 out_fname = f"{idx:03d}.mp3"
                 out_path = os.path.join(ch_dir, out_fname)
-                with zf.open(info, "r") as src, open(out_path, "wb") as dst:
-                    shutil.copyfileobj(src, dst)
+                shutil.copy2(os.path.join(src_path, fname), out_path)
 
                 size_bytes = os.path.getsize(out_path)
                 total_bytes += size_bytes
                 total_tracks += 1
-                title = clean_title(fixed_name)
+                title = clean_title(fname, strip_leading_num=False)
                 tracks_out.append({
                     "id": f"srv_{ch_id}_{idx:03d}",
                     "title": title,
@@ -105,6 +100,39 @@ def main():
                     "sizeBytes": size_bytes,
                     "sizeMb": f"{size_bytes / (1024 * 1024):.1f}",
                 })
+        else:
+            entries = []
+            with zipfile.ZipFile(src_path, "r") as zf:
+                for info in zf.infolist():
+                    if info.is_dir():
+                        continue
+                    fixed_name = fix_zip_filename(info)
+                    base = os.path.basename(fixed_name)
+                    if "__MACOSX" in fixed_name or base.startswith("."):
+                        continue
+                    if not base.lower().endswith(".mp3"):
+                        continue
+                    entries.append((fixed_name, info))
+
+                entries.sort(key=lambda pair: natural_sort_key(os.path.basename(pair[0])))
+
+                for idx, (fixed_name, info) in enumerate(entries, start=1):
+                    out_fname = f"{idx:03d}.mp3"
+                    out_path = os.path.join(ch_dir, out_fname)
+                    with zf.open(info, "r") as src, open(out_path, "wb") as dst:
+                        shutil.copyfileobj(src, dst)
+
+                    size_bytes = os.path.getsize(out_path)
+                    total_bytes += size_bytes
+                    total_tracks += 1
+                    title = clean_title(fixed_name)
+                    tracks_out.append({
+                        "id": f"srv_{ch_id}_{idx:03d}",
+                        "title": title,
+                        "url": f"audio/{ch_id}/{out_fname}",
+                        "sizeBytes": size_bytes,
+                        "sizeMb": f"{size_bytes / (1024 * 1024):.1f}",
+                    })
 
         channels_out.append({
             "id": ch_id,
