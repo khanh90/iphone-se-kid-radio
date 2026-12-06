@@ -438,7 +438,7 @@ function renderRepeatUI() {
   if (el.btnRepeat) {
     el.btnRepeat.dataset.active = String(isOne);
     el.btnRepeat.setAttribute("aria-pressed", String(isOne));
-    el.btnRepeat.textContent = isOne ? "🔂 1 BÀI" : "🔁 LẶP";
+    el.btnRepeat.textContent = isOne ? "🔂 1 bài" : "🔁";
   }
   if (el.selectRepeatMode) {
     el.selectRepeatMode.value = state.repeatMode || "all";
@@ -471,12 +471,14 @@ function renderRadioUI() {
   const ch = currentChannel();
   const track = currentTrack();
   if (ch) {
-    el.channelIcon.textContent = ch.icon || "📻";
-    el.channelFreq.textContent = ch.freq || "FM 90.0";
-    el.channelName.textContent = ch.name || "ĐÀI CỦA BÉ";
-    el.trackCounter.textContent = ch.tracks.length
-      ? `${state.trackIndex + 1} / ${ch.tracks.length}`
-      : "0 / 0";
+    if (el.channelIcon) el.channelIcon.textContent = ch.icon || "📻";
+    if (el.channelFreq) el.channelFreq.textContent = ch.freq || "FM 90.0";
+    if (el.channelName) el.channelName.textContent = ch.name || "Đài của bé";
+    if (el.trackCounter) {
+      el.trackCounter.textContent = ch.tracks.length
+        ? `${state.trackIndex + 1}/${ch.tracks.length}`
+        : "0/0";
+    }
   }
   if (track) {
     el.trackTitle.textContent = track.title;
