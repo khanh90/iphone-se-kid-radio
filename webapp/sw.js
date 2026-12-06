@@ -1,4 +1,4 @@
-const CACHE_NAME = "kid-radio-pwa-v9";
+const CACHE_NAME = "kid-radio-pwa-v10";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -26,33 +26,22 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Network-First when online (updates show immediately!), instant Cache fallback when Offline / Airplane Mode
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-
-  // Only cache same-origin app shell assets; let YouTube requests go straight to network
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) {
-        // Refresh cache in background when online
-        fetch(req)
-          .then((resp) => {
-            if (resp && resp.ok) {
-              caches.open(CACHE_NAME).then((c) => c.put(req, resp.clone()));
-            }
-          })
-          .catch(() => {});
-        return cached;
-      }
-      return fetch(req).then((resp) => {
+    fetch(req)
+      .then((resp) => {
         if (resp && resp.ok) {
-          caches.open(CACHE_NAME).then((c) => c.put(req, resp.clone()));
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, clone));
         }
         return resp;
-      });
-    })
+      })
+      .catch(() => caches.match(req))
   );
 });
