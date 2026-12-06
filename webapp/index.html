@@ -57,6 +57,14 @@
 
         <!-- 1. TOP DISPLAY WINDOW (X: 3.846%..96.154%, Y: 6.410%..55.128%) -->
         <div id="radio-display" class="radio-display" role="region" aria-live="polite" aria-label="Màn hình hiển thị đài">
+          <!-- Soft floating cartoon clouds & sparkles -->
+          <div class="sky-decor" aria-hidden="true">
+            <span class="cloud c1"></span>
+            <span class="cloud c2"></span>
+            <span class="sparkle s1">✦</span>
+            <span class="sparkle s2">★</span>
+          </div>
+
           <div id="radio-vfd" class="radio-vfd">
             <div class="vfd-top-row">
               <div class="channel-pill">
@@ -66,7 +74,6 @@
               </div>
               <div class="status-cluster">
                 <span id="radio-clock" class="radio-clock" aria-label="Đồng hồ hiện tại">00:00</span>
-                <span id="battery-badge" class="battery-badge" aria-label="Mức pin">🔋 100%</span>
                 <button id="btn-repeat" class="repeat-pill" type="button" aria-pressed="false" aria-label="Lặp lại 1 bài">🔁 LẶP</button>
                 <span id="sleep-badge" class="sleep-badge" hidden>⏱ 30p</span>
                 <span id="state-dot" class="state-dot" data-state="paused"></span>
@@ -75,8 +82,48 @@
             </div>
 
             <div class="vfd-middle-row">
+              <!-- Adorable Animated Kawaii Bear Mascot with Headphones -->
+              <div id="mascot-wrap" class="mascot-wrap" aria-hidden="true">
+                <span class="float-note n1">♪</span>
+                <span class="float-note n2">♫</span>
+                <span class="sleep-zzz">zZz</span>
+                <svg class="mascot-svg" viewBox="0 0 64 64">
+                  <!-- Headphone band -->
+                  <path d="M12 34 C12 14, 52 14, 52 34" fill="none" stroke="#ff6b9d" stroke-width="5" stroke-linecap="round"/>
+                  <!-- Bear ears -->
+                  <circle cx="17" cy="20" r="8" fill="#ffb86c" stroke="#2b2342" stroke-width="2.6"/>
+                  <circle cx="17" cy="20" r="4" fill="#ffd6e0"/>
+                  <circle cx="47" cy="20" r="8" fill="#ffb86c" stroke="#2b2342" stroke-width="2.6"/>
+                  <circle cx="47" cy="20" r="4" fill="#ffd6e0"/>
+                  <!-- Headphone cups -->
+                  <rect x="6" y="29" width="8" height="15" rx="4" fill="#ff6b9d" stroke="#2b2342" stroke-width="2.4"/>
+                  <rect x="50" y="29" width="8" height="15" rx="4" fill="#ff6b9d" stroke="#2b2342" stroke-width="2.4"/>
+                  <!-- Bear face -->
+                  <circle cx="32" cy="36" r="20" fill="#ffcc80" stroke="#2b2342" stroke-width="2.8"/>
+                  <!-- Snout -->
+                  <ellipse cx="32" cy="42" rx="9" ry="6.5" fill="#fff6e5"/>
+                  <ellipse cx="32" cy="39.5" rx="3.2" ry="2.2" fill="#2b2342"/>
+                  <!-- Smile -->
+                  <path d="M28.5 43.2 Q32 46.5 35.5 43.2" fill="none" stroke="#2b2342" stroke-width="2.2" stroke-linecap="round"/>
+                  <!-- Rosy cheeks -->
+                  <ellipse cx="19.5" cy="40" rx="3.8" ry="2.3" fill="#ff8fab" opacity="0.8"/>
+                  <ellipse cx="44.5" cy="40" rx="3.8" ry="2.3" fill="#ff8fab" opacity="0.8"/>
+                  <!-- Awake eyes (shown when playing) -->
+                  <g class="eyes-awake">
+                    <circle cx="24" cy="33" r="2.8" fill="#2b2342"/>
+                    <circle cx="23.2" cy="32" r="1" fill="#ffffff"/>
+                    <circle cx="40" cy="33" r="2.8" fill="#2b2342"/>
+                    <circle cx="39.2" cy="32" r="1" fill="#ffffff"/>
+                  </g>
+                  <!-- Sleepy happy eyes (shown when paused) -->
+                  <g class="eyes-sleepy">
+                    <path d="M21 33.5 Q24 30.5 27 33.5" fill="none" stroke="#2b2342" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M37 33.5 Q40 30.5 43 33.5" fill="none" stroke="#2b2342" stroke-width="2.4" stroke-linecap="round"/>
+                  </g>
+                </svg>
+              </div>
+
               <div class="eq-bars" id="eq-bars" aria-hidden="true">
-                <span></span><span></span><span></span><span></span>
                 <span></span><span></span><span></span><span></span>
                 <span></span><span></span><span></span><span></span>
               </div>
@@ -255,14 +302,6 @@
             <option value="45">45 phút</option>
             <option value="60">60 phút</option>
           </select>
-        </div>
-
-        <div class="setting-row">
-          <div>
-            <strong>Pin ước tính (cho Safari iOS)</strong>
-            <p class="setting-desc">Safari iOS chặn web đọc % pin thật. Sau khi sạc đầy iPhone SE, bấm nút bên để đặt lại mốc 100% (~12 giờ nghe MP3 Offline).</p>
-          </div>
-          <button type="button" id="btn-battery-full" class="btn-primary">⚡ Đã sạc đầy 100%</button>
         </div>
 
         <div class="setting-row">

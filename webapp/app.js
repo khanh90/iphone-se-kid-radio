@@ -16,9 +16,6 @@ const DEFAULT_DATA = {
   offsetY: 0,
   channelIndex: 0,
   trackIndex: 0,
-  // Smart battery estimator for iOS Safari (where navigator.getBattery is blocked)
-  batteryPctEst: 100,
-  batteryLastTick: Date.now(),
   channels: [
     {
       id: "vn-danh-van",
@@ -157,7 +154,6 @@ let currentBlobUrl = null;
 let loadedTrackId = null;
 let sleepEndTime = null;
 let sleepTimerInterval = null;
-let hasRealBatteryAPI = false;
 
 function saveState() {
   try {
@@ -188,7 +184,7 @@ const el = {
   channelFreq: document.getElementById("channel-freq"),
   channelName: document.getElementById("channel-name"),
   radioClock: document.getElementById("radio-clock"),
-  batteryBadge: document.getElementById("battery-badge"),
+  mascotWrap: document.getElementById("mascot-wrap"),
   trackCounter: document.getElementById("track-counter"),
   trackTitle: document.getElementById("track-title"),
   trackSubtitle: document.getElementById("track-subtitle"),
@@ -234,7 +230,6 @@ const el = {
 
   selectRepeatMode: document.getElementById("select-repeat-mode"),
   selectSleepTimer: document.getElementById("select-sleep-timer"),
-  btnBatteryFull: document.getElementById("btn-battery-full"),
   toggleClickSfx: document.getElementById("toggle-click-sfx"),
   toggleCalGrid: document.getElementById("toggle-cal-grid"),
   rangeOffsetX: document.getElementById("range-offset-x"),
@@ -467,6 +462,9 @@ function updatePlayButtonUI() {
   el.playLabel.textContent = isPlaying ? "DỪNG" : "PHÁT";
   el.btnPlay.classList.toggle("is-playing", isPlaying);
   el.eqBars.classList.toggle("playing", isPlaying);
+  if (el.mascotWrap) {
+    el.mascotWrap.classList.toggle("playing", isPlaying);
+  }
 }
 
 function renderRadioUI() {
@@ -496,7 +494,7 @@ function applyCalibration() {
 }
 
 // ---------------------------------------------------------------------------
-// Live Digital Clock & Battery % Monitor
+// Live Digital Clock
 // ---------------------------------------------------------------------------
 function updateClock() {
   if (!el.radioClock) return;
@@ -504,48 +502,6 @@ function updateClock() {
   const hh = String(now.getHours()).padStart(2, "0");
   const mm = String(now.getMinutes()).padStart(2, "0");
   el.radioClock.textContent = `${hh}:${mm}`;
-}
-
-function renderBatteryBadge(pct, charging = false, isEstimate = false) {
-  if (!el.batteryBadge) return;
-  const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-  const icon = charging ? "⚡" : clamped <= 20 ? "🪫" : "🔋";
-  el.batteryBadge.textContent = `${icon} ${isEstimate ? "~" : ""}${clamped}%`;
-  el.batteryBadge.dataset.charging = String(charging);
-  el.batteryBadge.dataset.level = clamped <= 20 ? "low" : clamped <= 35 ? "mid" : "high";
-  el.batteryBadge.title = isEstimate
-    ? "Pin ước tính (Safari iOS chặn đọc % pin thật — bấm 'Đã sạc đầy 100%' trong Cài đặt sau khi sạc)"
-    : `Pin hiện tại: ${clamped}%`;
-}
-
-function initBatteryMonitor() {
-  if (navigator.getBattery) {
-    navigator
-      .getBattery()
-      .then((bat) => {
-        hasRealBatteryAPI = true;
-        const sync = () => renderBatteryBadge(bat.level * 100, bat.charging, false);
-        sync();
-        bat.addEventListener("levelchange", sync);
-        bat.addEventListener("chargingchange", sync);
-      })
-      .catch(() => startFallbackBatteryEstimator());
-  } else {
-    startFallbackBatteryEstimator();
-  }
-}
-
-function startFallbackBatteryEstimator() {
-  // Estimate drain for iPhone SE (~8% / hour while playing MP3, ~1.2% / hour standby)
-  renderBatteryBadge(state.batteryPctEst ?? 100, false, true);
-  setInterval(() => {
-    if (hasRealBatteryAPI) return;
-    const drainPerMin = isPlaying ? 8 / 60 : 1.2 / 60;
-    state.batteryPctEst = Math.max(1, (state.batteryPctEst ?? 100) - drainPerMin);
-    state.batteryLastTick = Date.now();
-    saveState();
-    renderBatteryBadge(state.batteryPctEst, false, true);
-  }, 60000);
 }
 
 // ---------------------------------------------------------------------------
@@ -1052,17 +1008,6 @@ el.selectSleepTimer.addEventListener("change", () => {
   setSleepTimer(Number(el.selectSleepTimer.value) || 0);
 });
 
-el.btnBatteryFull.addEventListener("click", () => {
-  state.batteryPctEst = 100;
-  state.batteryLastTick = Date.now();
-  saveState();
-  if (!hasRealBatteryAPI) {
-    renderBatteryBadge(100, false, true);
-  }
-  playClickSfx(780, 0.08);
-  alert("Đã đặt lại mốc pin ước tính về 100%!");
-});
-
 el.toggleClickSfx.addEventListener("change", () => {
   state.clickSfx = el.toggleClickSfx.checked;
   saveState();
@@ -1128,6 +1073,5 @@ if ("serviceWorker" in navigator) {
 // ---------------------------------------------------------------------------
 updateClock();
 setInterval(updateClock, 1000);
-initBatteryMonitor();
 applyCalibration();
 renderRadioUI();
