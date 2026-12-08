@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "totalTracks": 136,
-  "totalBytes": 355718977,
-  "totalMb": 339.2,
+  "totalTracks": 138,
+  "totalBytes": 368396384,
+  "totalMb": 351.3,
   "channels": [
     {
       "id": "tho-mam-non",
@@ -1121,6 +1121,30 @@
           "url": "audio/quy-tac-dan-be/003.mp3",
           "sizeBytes": 4176620,
           "sizeMb": "4.0"
+        }
+      ]
+    },
+    {
+      "id": "nhac-hay",
+      "icon": "🎶",
+      "freq": "FM 107.5",
+      "name": "Nhạc Hay Của Bé",
+      "tracks": [
+        {
+          "id": "srv_nhac-hay_001",
+          "title": "EM LÀ MẦM NON CỦA ĐẢNG CAO PHÚ QUÝ RỰC RÕ TẠI ĐẠI HỘI CHÁU NGOAN BÁC HỒ TOÀN QUỐ",
+          "mediaType": "audio",
+          "url": "audio/nhac-hay/001.mp3",
+          "sizeBytes": 5272279,
+          "sizeMb": "5.0"
+        },
+        {
+          "id": "srv_nhac-hay_002",
+          "title": "NHÀ TÔI CÓ TREO MỘT LÁ CỜ DTAP x HÀ ANH TUẤN OFFICIAL MV",
+          "mediaType": "audio",
+          "url": "audio/nhac-hay/002.m4a",
+          "sizeBytes": 7405128,
+          "sizeMb": "7.1"
         }
       ]
     },

@@ -1,4 +1,4 @@
-const CACHE_NAME = "kid-radio-pwa-v16";
+const CACHE_NAME = "kid-radio-pwa-v17";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -32,7 +32,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.includes("/audio/") && (url.pathname.endsWith(".mp3") || url.pathname.endsWith(".mp4"))) return;
+  if (url.pathname.includes("/audio/") && (url.pathname.endsWith(".mp3") || url.pathname.endsWith(".m4a") || url.pathname.endsWith(".mp4"))) return;
 
   event.respondWith(
     fetch(req)

@@ -22,10 +22,11 @@ CHANNEL_SPECS = [
     ("LittleFingerSong.zip",       "little-finger-song", "🖐️", "FM 98.5", "Little Finger Song"),
     ("English Song.zip",           "english-song",       "🇬🇧", "FM 102.0","English Song"),
     ("QuyTacDanBe",                "quy-tac-dan-be",     "🌟", "FM 105.5","Quy Tắc Dặn Bé"),
+    ("Nhac",                       "nhac-hay",           "🎶", "FM 107.5","Nhạc Hay Của Bé"),
     ("BangChuCai",                 "bang-chu-cai",       "📺", "TV 01",   "Video Bảng Chữ Cái"),
 ]
 
-SUPPORTED_EXTS = (".mp3", ".mp4")
+SUPPORTED_EXTS = (".mp3", ".m4a", ".mp4")
 
 
 def fix_zip_filename(info: zipfile.ZipInfo) -> str:
@@ -44,8 +45,8 @@ def clean_title(filename: str, strip_leading_num: bool = True) -> str:
     base = os.path.splitext(os.path.basename(filename))[0]
     # Remove YouTube downloader prefixes like "YTDown.com_YouTube_Media_hzSa-dUKl5o_"
     base = re.sub(r"^YTDown\.com_YouTube_Media_[A-Za-z0-9_-]{8,14}_", "", base, flags=re.IGNORECASE)
-    # Remove trailing quality / index suffixes like "_002_720p", "_720p", "_1080p", "_480p"
-    base = re.sub(r"(?:_\d{2,3})?_(?:360|480|720|1080|2160)p$", "", base, flags=re.IGNORECASE)
+    # Remove trailing quality / bitrate suffixes like "_002_720p", "_010_256k", "_009_vbr"
+    base = re.sub(r"(?:_\d{2,3})?_(?:360p|480p|720p|1080p|2160p|\d{2,4}k|vbr)$", "", base, flags=re.IGNORECASE)
     # Remove trailing random upload suffixes like _gs8s, _4hed5, _(new)
     base = re.sub(r"_[a-z0-9]{4,6}$", "", base, flags=re.IGNORECASE)
     base = re.sub(r"_\(new\)$", "", base, flags=re.IGNORECASE)
