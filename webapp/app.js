@@ -195,6 +195,7 @@ function currentTrack() {
 // DOM References
 // ---------------------------------------------------------------------------
 const el = {
+  screenSurface: document.getElementById("screen-surface"),
   radioDisplay: document.getElementById("radio-display"),
   videoStage: document.getElementById("video-stage"),
   offlineAudio: document.getElementById("offline-audio"),
@@ -312,8 +313,10 @@ function activeMediaEl() {
 }
 
 function setVideoModeUI(enabled) {
-  if (el.radioDisplay) el.radioDisplay.classList.toggle("video-mode", Boolean(enabled));
-  if (el.videoStage) el.videoStage.hidden = !enabled;
+  const on = Boolean(enabled);
+  if (el.screenSurface) el.screenSurface.classList.toggle("video-mode", on);
+  if (el.radioDisplay) el.radioDisplay.classList.toggle("video-mode", on);
+  if (el.videoStage) el.videoStage.hidden = !on;
 }
 
 let lastRenderedSecond = -1;
