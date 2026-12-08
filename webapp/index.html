@@ -68,6 +68,11 @@
             </div>
           </div>
 
+          <!-- Offline Video Stage (shown only when playing an MP4 video track) -->
+          <div id="video-stage" class="video-stage" hidden>
+            <video id="offline-video" class="offline-video" playsinline webkit-playsinline preload="metadata"></video>
+          </div>
+
           <div id="radio-vfd" class="radio-vfd">
             <div class="vfd-top-row">
               <div class="channel-pill">
@@ -194,7 +199,7 @@
 
     <!-- Desktop Helper Bar (hidden on iPhone SE) -->
     <footer class="desktop-helper">
-      <span>✈️ Chế độ Đài Học Tập 100% Offline (chỉ nạp MP3) — Không cần Internet, không quảng cáo.</span>
+      <span>✈️ Chế độ Đài Học Tập 100% Offline (MP3 & Video MP4) — Không cần Internet, không quảng cáo.</span>
       <button id="desktop-parent-btn" class="helper-btn" type="button">⚙️ Cài đặt Phụ huynh (PIN: 1234)</button>
     </footer>
   </main>
@@ -269,6 +274,7 @@
             <button type="button" class="icon-opt" data-icon="🎨">🎨</button>
             <button type="button" class="icon-opt" data-icon="🧸">🧸</button>
             <button type="button" class="icon-opt" data-icon="🔢">🔢</button>
+            <button type="button" class="icon-opt" data-icon="📺">📺</button>
           </div>
           <div class="new-channel-row">
             <input type="text" id="input-channel-name" inputmode="none" placeholder="Chạm để nhập tên kênh bằng phím ảo...">
@@ -292,16 +298,16 @@
           </div>
         </div>
 
-        <!-- MP3 Offline Importer -->
+        <!-- MP3 / MP4 Offline Importer -->
         <div class="offline-import-box">
           <div class="offline-import-header">
-            <strong>✈️ Nạp file MP3 Offline vào kênh</strong>
+            <strong>✈️ Nạp file MP3 / Video MP4 Offline vào kênh</strong>
             <span id="offline-storage-info" class="offline-storage-info">0 bài (0.0 MB)</span>
           </div>
           <div class="offline-import-controls">
-            <label class="btn-offline-pick" for="input-offline-files">📂 Chọn file MP3 từ máy / iPhone</label>
-            <input type="file" id="input-offline-files" accept=".mp3,audio/mpeg" multiple hidden>
-            <span id="offline-import-status" class="offline-import-status">Chỉ nhận file .mp3 — Lưu vĩnh viễn trong bộ nhớ máy, chạy 100% không cần mạng.</span>
+            <label class="btn-offline-pick" for="input-offline-files">📂 Chọn file MP3 / MP4 từ máy</label>
+            <input type="file" id="input-offline-files" accept=".mp3,.mp4,audio/mpeg,video/mp4" multiple hidden>
+            <span id="offline-import-status" class="offline-import-status">Nhận file .mp3 và video .mp4 — Lưu vĩnh viễn trong bộ nhớ máy, chạy 100% không cần mạng.</span>
           </div>
         </div>
 

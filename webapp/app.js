@@ -167,6 +167,7 @@ let state = loadState();
 let isPlaying = false;
 let currentBlobUrl = null;
 let loadedTrackId = null;
+let activeMediaKind = "audio"; // "audio" | "video"
 let sleepEndTime = null;
 let sleepTimerInterval = null;
 
@@ -194,7 +195,10 @@ function currentTrack() {
 // DOM References
 // ---------------------------------------------------------------------------
 const el = {
+  radioDisplay: document.getElementById("radio-display"),
+  videoStage: document.getElementById("video-stage"),
   offlineAudio: document.getElementById("offline-audio"),
+  offlineVideo: document.getElementById("offline-video"),
   channelIcon: document.getElementById("channel-icon"),
   channelFreq: document.getElementById("channel-freq"),
   channelName: document.getElementById("channel-name"),
@@ -295,54 +299,92 @@ function playClickSfx(freq = 540, duration = 0.045) {
 }
 
 // ---------------------------------------------------------------------------
-// Native Offline MP3 <audio> Engine
+// Native Offline Media Engine (<audio> MP3 + <video> MP4)
 // ---------------------------------------------------------------------------
-el.offlineAudio.addEventListener("play", () => {
-  isPlaying = true;
-  el.stateDot.dataset.state = "playing";
-  el.trackSubtitle.textContent = "Đang phát Offline ✈️ (Không cần mạng)";
-  updatePlayButtonUI();
-});
+function isVideoTrack(track) {
+  if (!track) return false;
+  if (track.mediaType === "video") return true;
+  return typeof track.url === "string" && track.url.toLowerCase().endsWith(".mp4");
+}
 
-el.offlineAudio.addEventListener("pause", () => {
-  if (!el.offlineAudio.ended) {
-    isPlaying = false;
-    el.stateDot.dataset.state = "paused";
-    el.trackSubtitle.textContent = "Đã tạm dừng — Nhấn ▶ để nghe tiếp";
-    updatePlayButtonUI();
-  }
-});
+function activeMediaEl() {
+  return activeMediaKind === "video" && el.offlineVideo ? el.offlineVideo : el.offlineAudio;
+}
+
+function setVideoModeUI(enabled) {
+  if (el.radioDisplay) el.radioDisplay.classList.toggle("video-mode", Boolean(enabled));
+  if (el.videoStage) el.videoStage.hidden = !enabled;
+}
 
 let lastRenderedSecond = -1;
-el.offlineAudio.addEventListener("timeupdate", () => {
-  if (document.hidden) return;
-  const cur = el.offlineAudio.currentTime || 0;
-  const sec = Math.floor(cur);
-  if (sec === lastRenderedSecond) return;
-  lastRenderedSecond = sec;
-  const dur = el.offlineAudio.duration || 0;
-  el.timeCurrent.textContent = formatTime(cur);
-  el.timeTotal.textContent = formatTime(dur);
-  const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
-  el.progressFill.style.width = `${pct.toFixed(1)}%`;
-});
 
-el.offlineAudio.addEventListener("ended", () => {
-  if (state.repeatMode === "one") {
-    el.offlineAudio.currentTime = 0;
-    el.offlineAudio.play().catch(() => {});
-    return;
-  }
-  isPlaying = false;
-  nextTrack(true);
-});
+function bindMediaEvents(mediaEl, kind) {
+  if (!mediaEl) return;
 
-el.offlineAudio.addEventListener("error", () => {
-  isPlaying = false;
-  el.stateDot.dataset.state = "paused";
-  el.trackSubtitle.textContent = "Không đọc được file MP3 này. Hãy nạp lại.";
-  updatePlayButtonUI();
-});
+  mediaEl.addEventListener("play", () => {
+    if (activeMediaKind !== kind) return;
+    isPlaying = true;
+    el.stateDot.dataset.state = "playing";
+    el.trackSubtitle.textContent =
+      kind === "video"
+        ? "Đang phát Video Offline 📺 (Lặp tự động)"
+        : "Đang phát Offline ✈️ (Không cần mạng)";
+    updatePlayButtonUI();
+  });
+
+  mediaEl.addEventListener("pause", () => {
+    if (activeMediaKind !== kind) return;
+    if (!mediaEl.ended) {
+      isPlaying = false;
+      el.stateDot.dataset.state = "paused";
+      el.trackSubtitle.textContent =
+        kind === "video"
+          ? "Đã tạm dừng Video — Nhấn ▶ để xem tiếp"
+          : "Đã tạm dừng — Nhấn ▶ để nghe tiếp";
+      updatePlayButtonUI();
+    }
+  });
+
+  mediaEl.addEventListener("timeupdate", () => {
+    if (activeMediaKind !== kind || document.hidden) return;
+    const cur = mediaEl.currentTime || 0;
+    const sec = Math.floor(cur);
+    if (sec === lastRenderedSecond) return;
+    lastRenderedSecond = sec;
+    const dur = mediaEl.duration || 0;
+    el.timeCurrent.textContent = formatTime(cur);
+    el.timeTotal.textContent = formatTime(dur);
+    const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+    el.progressFill.style.width = `${pct.toFixed(1)}%`;
+  });
+
+  mediaEl.addEventListener("ended", () => {
+    if (activeMediaKind !== kind) return;
+    const ch = currentChannel();
+    if (state.repeatMode === "one" || !ch || ch.tracks.length <= 1) {
+      lastRenderedSecond = -1;
+      mediaEl.currentTime = 0;
+      mediaEl.play().catch(() => {});
+      return;
+    }
+    isPlaying = false;
+    nextTrack(true);
+  });
+
+  mediaEl.addEventListener("error", () => {
+    if (activeMediaKind !== kind) return;
+    isPlaying = false;
+    el.stateDot.dataset.state = "paused";
+    el.trackSubtitle.textContent =
+      kind === "video"
+        ? "Không đọc được file Video MP4 này. Hãy nạp lại."
+        : "Không đọc được file MP3 này. Hãy nạp lại.";
+    updatePlayButtonUI();
+  });
+}
+
+bindMediaEvents(el.offlineAudio, "audio");
+bindMediaEvents(el.offlineVideo, "video");
 
 function formatTime(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "0:00";
@@ -356,24 +398,32 @@ function formatTime(sec) {
 // Playback Controls
 // ---------------------------------------------------------------------------
 function stopPlayback() {
-  if (!el.offlineAudio.paused) {
+  if (el.offlineAudio && !el.offlineAudio.paused) {
     el.offlineAudio.pause();
+  }
+  if (el.offlineVideo && !el.offlineVideo.paused) {
+    el.offlineVideo.pause();
   }
   isPlaying = false;
 }
 
 async function playCurrentTrack(autoStart = true) {
   const track = currentTrack();
+  const isVid = isVideoTrack(track);
+  activeMediaKind = isVid ? "video" : "audio";
+  lastRenderedSecond = -1;
+
   renderRadioUI();
   stopPlayback();
+  setVideoModeUI(isVid);
 
   if (!track) {
     el.progressFill.style.width = "0%";
     el.timeCurrent.textContent = "0:00";
     el.timeTotal.textContent = "0:00";
     el.stateDot.dataset.state = "paused";
-    el.trackTitle.textContent = "Kênh chưa có file MP3";
-    el.trackSubtitle.textContent = "Giữ nút KÊNH 2.5 giây → nạp file .mp3 Offline";
+    el.trackTitle.textContent = "Kênh chưa có file MP3 / MP4";
+    el.trackSubtitle.textContent = "Giữ nút KÊNH 2.5 giây → nạp file Offline";
     updatePlayButtonUI();
     return;
   }
@@ -382,12 +432,16 @@ async function playCurrentTrack(autoStart = true) {
   el.timeCurrent.textContent = "0:00";
   el.timeTotal.textContent = "0:00";
   el.stateDot.dataset.state = "loading";
-  el.trackSubtitle.textContent = "Đang mở file MP3 Offline...";
+  el.trackSubtitle.textContent = isVid
+    ? "Đang mở Video MP4 Offline..."
+    : "Đang mở file MP3 Offline...";
 
   try {
     let blob = await getOfflineAudio(track.id);
     if (!blob && track.url && navigator.onLine) {
-      el.trackSubtitle.textContent = "Đang tải nhanh bài này về máy...";
+      el.trackSubtitle.textContent = isVid
+        ? "Đang tải Video về máy..."
+        : "Đang tải nhanh bài này về máy...";
       const resp = await fetch(`./${track.url}`);
       if (resp.ok) {
         blob = await resp.blob();
@@ -405,17 +459,23 @@ async function playCurrentTrack(autoStart = true) {
     if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
     currentBlobUrl = URL.createObjectURL(blob);
     loadedTrackId = track.id;
-    el.offlineAudio.src = currentBlobUrl;
+
+    const mediaEl = activeMediaEl();
+    mediaEl.src = currentBlobUrl;
     if (autoStart) {
-      await el.offlineAudio.play();
+      await mediaEl.play();
     } else {
       el.stateDot.dataset.state = "paused";
-      el.trackSubtitle.textContent = "Sẵn sàng — Nhấn ▶ để bắt đầu nghe!";
+      el.trackSubtitle.textContent = isVid
+        ? "Sẵn sàng — Nhấn ▶ để bắt đầu xem!"
+        : "Sẵn sàng — Nhấn ▶ để bắt đầu nghe!";
       updatePlayButtonUI();
     }
   } catch {
     el.stateDot.dataset.state = "paused";
-    el.trackSubtitle.textContent = "Nhấn ▶ để phát bài MP3 Offline";
+    el.trackSubtitle.textContent = isVid
+      ? "Nhấn ▶ để phát Video MP4 Offline"
+      : "Nhấn ▶ để phát bài MP3 Offline";
     updatePlayButtonUI();
   }
 }
@@ -424,19 +484,23 @@ async function togglePlay() {
   playClickSfx(isPlaying ? 440 : 620);
   const track = currentTrack();
   if (!track) {
-    el.trackSubtitle.textContent = "Kênh trống — Giữ nút KÊNH 2.5 giây để nạp file MP3!";
+    el.trackSubtitle.textContent = "Kênh trống — Giữ nút KÊNH 2.5 giây để nạp file!";
     return;
   }
 
-  if (loadedTrackId === track.id && el.offlineAudio.src) {
-    if (el.offlineAudio.paused) {
+  const isVid = isVideoTrack(track);
+  const expectedKind = isVid ? "video" : "audio";
+  const mediaEl = expectedKind === "video" && el.offlineVideo ? el.offlineVideo : el.offlineAudio;
+
+  if (loadedTrackId === track.id && activeMediaKind === expectedKind && mediaEl.src) {
+    if (mediaEl.paused) {
       try {
-        await el.offlineAudio.play();
+        await mediaEl.play();
       } catch {
         // Ignore
       }
     } else {
-      el.offlineAudio.pause();
+      mediaEl.pause();
     }
   } else {
     await playCurrentTrack(true);
@@ -523,8 +587,9 @@ function renderRadioUI() {
   if (track) {
     el.trackTitle.textContent = track.title;
   } else {
-    el.trackTitle.textContent = "Chưa có file MP3 trong kênh";
+    el.trackTitle.textContent = "Chưa có file MP3 / MP4 trong kênh";
   }
+  setVideoModeUI(isVideoTrack(track));
   updatePlayButtonUI();
   renderRepeatUI();
 }
@@ -746,15 +811,16 @@ function renderAdminTrackList() {
   ch.tracks.forEach((tr, tIdx) => {
     const li = document.createElement("li");
     li.className = "admin-track-item";
+    const isVid = isVideoTrack(tr);
 
     const info = document.createElement("div");
     info.className = "admin-track-info";
     const titleEl = document.createElement("div");
     titleEl.className = "admin-track-title";
-    titleEl.textContent = `${tIdx + 1}. 🎵 ${tr.title}`;
+    titleEl.textContent = `${tIdx + 1}. ${isVid ? "🎬" : "🎵"} ${tr.title}`;
     const idEl = document.createElement("div");
     idEl.className = "admin-track-id";
-    idEl.textContent = `MP3 Offline • ${tr.sizeMb || "?"} MB`;
+    idEl.textContent = `${isVid ? "MP4 Video Offline" : "MP3 Offline"} • ${tr.sizeMb || "?"} MB`;
     info.append(titleEl, idEl);
 
     const actions = document.createElement("div");
@@ -794,32 +860,38 @@ function renderAdminTrackList() {
   });
 }
 
-// Multi-file MP3 Offline Import ONLY
+// Multi-file MP3 / MP4 Offline Import
 el.inputOfflineFiles.addEventListener("change", async (e) => {
   const files = Array.from(e.target.files || []);
   if (!files.length) return;
   const chIdx = Number(el.adminChannelSelect.value) || 0;
-  el.offlineImportStatus.textContent = `Đang nạp ${files.length} file MP3 vào bộ nhớ Offline...`;
+  el.offlineImportStatus.textContent = `Đang nạp ${files.length} file vào bộ nhớ Offline...`;
 
   let added = 0;
   let skipped = 0;
   for (const file of files) {
+    const lowerName = file.name.toLowerCase();
     const isMp3 =
-      file.name.toLowerCase().endsWith(".mp3") ||
+      lowerName.endsWith(".mp3") ||
       file.type === "audio/mpeg" ||
       file.type === "audio/mp3";
-    if (!isMp3) {
+    const isMp4 =
+      lowerName.endsWith(".mp4") ||
+      file.type === "video/mp4";
+    if (!isMp3 && !isMp4) {
       skipped += 1;
       continue;
     }
     try {
-      const id = `mp3_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      const cleanTitle = file.name.replace(/\.mp3$/i, "").replace(/[_-]+/g, " ").trim();
+      const prefix = isMp4 ? "mp4" : "mp3";
+      const id = `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const cleanTitle = file.name.replace(/\.(mp3|mp4)$/i, "").replace(/[_-]+/g, " ").trim();
       await saveOfflineAudio(id, file, file.size);
       state.channels[chIdx].tracks.push({
         type: "offline",
+        mediaType: isMp4 ? "video" : "audio",
         id,
-        title: cleanTitle || "Bài học MP3",
+        title: cleanTitle || (isMp4 ? "Video MP4" : "Bài học MP3"),
         sizeMb: (file.size / (1024 * 1024)).toFixed(1),
       });
       added += 1;
@@ -831,9 +903,9 @@ el.inputOfflineFiles.addEventListener("change", async (e) => {
   saveState();
   el.inputOfflineFiles.value = "";
   if (skipped > 0) {
-    el.offlineImportStatus.textContent = `Đã nạp ${added} file MP3 (bỏ qua ${skipped} file không phải .mp3).`;
+    el.offlineImportStatus.textContent = `Đã nạp ${added} file (bỏ qua ${skipped} file không phải .mp3 / .mp4).`;
   } else {
-    el.offlineImportStatus.textContent = `Đã nạp thành công ${added} file MP3! Chạy 100% không cần mạng.`;
+    el.offlineImportStatus.textContent = `Đã nạp thành công ${added} file! Chạy 100% không cần mạng.`;
   }
   renderAdminTrackList();
   refreshOfflineStorageInfo();
@@ -1172,6 +1244,7 @@ function mergeCatalogIntoState(catalog) {
       : [];
     const serverTracks = sc.tracks.map((t) => ({
       type: "offline",
+      mediaType: t.mediaType || (String(t.url || "").toLowerCase().endsWith(".mp4") ? "video" : "audio"),
       id: t.id,
       title: t.title,
       url: t.url,

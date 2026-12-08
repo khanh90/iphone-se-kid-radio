@@ -22,7 +22,10 @@ CHANNEL_SPECS = [
     ("LittleFingerSong.zip",       "little-finger-song", "🖐️", "FM 98.5", "Little Finger Song"),
     ("English Song.zip",           "english-song",       "🇬🇧", "FM 102.0","English Song"),
     ("QuyTacDanBe",                "quy-tac-dan-be",     "🌟", "FM 105.5","Quy Tắc Dặn Bé"),
+    ("BangChuCai",                 "bang-chu-cai",       "📺", "TV 01",   "Video Bảng Chữ Cái"),
 ]
+
+SUPPORTED_EXTS = (".mp3", ".mp4")
 
 
 def fix_zip_filename(info: zipfile.ZipInfo) -> str:
@@ -39,6 +42,10 @@ def fix_zip_filename(info: zipfile.ZipInfo) -> str:
 
 def clean_title(filename: str, strip_leading_num: bool = True) -> str:
     base = os.path.splitext(os.path.basename(filename))[0]
+    # Remove YouTube downloader prefixes like "YTDown.com_YouTube_Media_hzSa-dUKl5o_"
+    base = re.sub(r"^YTDown\.com_YouTube_Media_[A-Za-z0-9_-]{8,14}_", "", base, flags=re.IGNORECASE)
+    # Remove trailing quality / index suffixes like "_002_720p", "_720p", "_1080p", "_480p"
+    base = re.sub(r"(?:_\d{2,3})?_(?:360|480|720|1080|2160)p$", "", base, flags=re.IGNORECASE)
     # Remove trailing random upload suffixes like _gs8s, _4hed5, _(new)
     base = re.sub(r"_[a-z0-9]{4,6}$", "", base, flags=re.IGNORECASE)
     base = re.sub(r"_\(new\)$", "", base, flags=re.IGNORECASE)
@@ -48,8 +55,11 @@ def clean_title(filename: str, strip_leading_num: bool = True) -> str:
     # Fix common underscores used as apostrophes ("I_m" -> "I'm", "You_re" -> "You're")
     base = re.sub(r"\b([A-Za-z]+)_([a-z]{1,2})\b", r"\1'\2", base)
     base = base.replace("_", " ").strip()
-    base = re.sub(r"\s+", " ", base)
-    return base or "Bài học MP3"
+    # Replace hyphenated slugs like "Bảng-chữ-cái" with spaces, keeping " - " separators
+    if "-" in base and " - " not in base:
+        base = base.replace("-", " ")
+    base = re.sub(r"\s+", " ", base).strip()
+    return base or "Bài học Offline"
 
 
 def natural_sort_key(s: str):
@@ -76,16 +86,17 @@ def main():
 
         tracks_out = []
         if os.path.isdir(src_path):
-            mp3_files = [
+            media_files = [
                 unicodedata.normalize("NFC", f)
                 for f in os.listdir(src_path)
-                if not f.startswith(".") and f.lower().endswith(".mp3")
+                if not f.startswith(".") and f.lower().endswith(SUPPORTED_EXTS)
                 and os.path.isfile(os.path.join(src_path, f))
             ]
-            mp3_files.sort(key=natural_sort_key)
+            media_files.sort(key=natural_sort_key)
 
-            for idx, fname in enumerate(mp3_files, start=1):
-                out_fname = f"{idx:03d}.mp3"
+            for idx, fname in enumerate(media_files, start=1):
+                ext = os.path.splitext(fname)[1].lower()
+                out_fname = f"{idx:03d}{ext}"
                 out_path = os.path.join(ch_dir, out_fname)
                 shutil.copy2(os.path.join(src_path, fname), out_path)
 
@@ -96,6 +107,7 @@ def main():
                 tracks_out.append({
                     "id": f"srv_{ch_id}_{idx:03d}",
                     "title": title,
+                    "mediaType": "video" if ext == ".mp4" else "audio",
                     "url": f"audio/{ch_id}/{out_fname}",
                     "sizeBytes": size_bytes,
                     "sizeMb": f"{size_bytes / (1024 * 1024):.1f}",
@@ -110,14 +122,15 @@ def main():
                     base = os.path.basename(fixed_name)
                     if "__MACOSX" in fixed_name or base.startswith("."):
                         continue
-                    if not base.lower().endswith(".mp3"):
+                    if not base.lower().endswith(SUPPORTED_EXTS):
                         continue
                     entries.append((fixed_name, info))
 
                 entries.sort(key=lambda pair: natural_sort_key(os.path.basename(pair[0])))
 
                 for idx, (fixed_name, info) in enumerate(entries, start=1):
-                    out_fname = f"{idx:03d}.mp3"
+                    ext = os.path.splitext(fixed_name)[1].lower()
+                    out_fname = f"{idx:03d}{ext}"
                     out_path = os.path.join(ch_dir, out_fname)
                     with zf.open(info, "r") as src, open(out_path, "wb") as dst:
                         shutil.copyfileobj(src, dst)
@@ -129,6 +142,7 @@ def main():
                     tracks_out.append({
                         "id": f"srv_{ch_id}_{idx:03d}",
                         "title": title,
+                        "mediaType": "video" if ext == ".mp4" else "audio",
                         "url": f"audio/{ch_id}/{out_fname}",
                         "sizeBytes": size_bytes,
                         "sizeMb": f"{size_bytes / (1024 * 1024):.1f}",
@@ -141,12 +155,12 @@ def main():
             "name": ch_title,
             "tracks": tracks_out,
         })
-        print(f"Channel '{ch_title}' ({ch_id}): {len(tracks_out)} MP3s")
+        print(f"Channel '{ch_title}' ({ch_id}): {len(tracks_out)} files")
         for t in tracks_out[:4]:
-            print(f"   - {t['url']} -> {t['title']} ({t['sizeMb']} MB)")
+            print(f"   - [{t['mediaType']}] {t['url']} -> {t['title']} ({t['sizeMb']} MB)")
 
     catalog = {
-        "version": 1,
+        "version": 2,
         "totalTracks": total_tracks,
         "totalBytes": total_bytes,
         "totalMb": round(total_bytes / (1024 * 1024), 1),

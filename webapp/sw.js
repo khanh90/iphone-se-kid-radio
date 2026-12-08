@@ -1,4 +1,4 @@
-const CACHE_NAME = "kid-radio-pwa-v15";
+const CACHE_NAME = "kid-radio-pwa-v16";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -26,13 +26,13 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Network-First for App Shell; skip /audio/*.mp3 (stored directly in IndexedDB to avoid double storage!)
+// Network-First for App Shell; skip /audio/*.mp3 and *.mp4 (stored directly in IndexedDB to avoid double storage!)
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.includes("/audio/") && url.pathname.endsWith(".mp3")) return;
+  if (url.pathname.includes("/audio/") && (url.pathname.endsWith(".mp3") || url.pathname.endsWith(".mp4"))) return;
 
   event.respondWith(
     fetch(req)
